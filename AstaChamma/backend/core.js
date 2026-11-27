@@ -174,6 +174,8 @@
 
     };
 
+    let turnStartSnapshot = null;
+
 
     /*
      * Active player count.
@@ -277,6 +279,8 @@
        ======================================================== */
 
     function resetTurnState() {
+
+        turnStartSnapshot = null;
 
         turnState = {
 
@@ -648,6 +652,10 @@
 
         }
 
+        if (turnState.rolls.length === 0) {
+            turnStartSnapshot = clone(state);
+        }
+
 
         const result =
             Coins.throwGavva();
@@ -681,28 +689,14 @@
             roll >
             MAX_TURN_TOTAL
         ) {
-
-            turnState.cancelled =
-                true;
-
-
-            return {
-
-                success: false,
-
-                cancelled: true,
-
-                reason:
-                    "Turn total would exceed 32."
-
-            };
+            return cancelTurn("Turn total would exceed 32.");
 
         }
 
 
-        /*
-         * Record roll.
-         */
+        if (turnState.bonusRolls > 0) turnState.bonusRolls--;
+
+        /* Record the roll before allowing movement. */
         turnState.rolls.push({
 
             value:
@@ -733,10 +727,6 @@
         /*
          * Store latest throw in global game state.
          */
-        state.hasRolled =
-            true;
-
-
         state.lastRoll =
             roll;
 
@@ -760,21 +750,6 @@
 
             turnState.consecutiveEights =
                 0;
-
-        }
-
-
-        /*
-         * 8 is eligible for 4+4.
-         */
-        if (
-            roll === 8
-        ) {
-
-            turnState.rolls[
-                turnState.rolls.length - 1
-            ].splitAvailable =
-                true;
 
         }
 
@@ -827,16 +802,11 @@
         }
 
 
-        /*
-         * Once the player has rolled at least once,
-         * movement can be selected.
-         */
-        turnState.phase =
-            "MOVE";
+        turnState.phase = turnState.bonusRolls > 0 ? "ROLL" : "MOVE";
+        state.hasRolled = turnState.phase === "MOVE";
 
 
-        state.splitAvailable =
-            hasUnusedEight();
+        state.splitAvailable = false;
 
 
         return {
@@ -881,35 +851,9 @@
     function cancelTurn(
         reason
     ) {
-
-        const state =
-            getState();
-
-
-        turnState.cancelled =
-            true;
-
-
-        /*
-         * No movement from this turn is retained.
-         *
-         * This function assumes the caller has not yet committed
-         * the triggering action.
-         */
-        state.hasRolled =
-            false;
-
-
-        state.lastRoll =
-            null;
-
-
-        state.lastCoins =
-            [];
-
-
-        turnState.phase =
-            "CANCELLED";
+        const cancelledPlayer = getCurrentPlayer();
+        restoreTurnStart();
+        const end = endTurn("cancelled");
 
 
         return {
@@ -921,10 +865,21 @@
             reason,
 
             player:
-                getCurrentPlayer()
+                cancelledPlayer,
+
+            nextPlayer: end.nextPlayer
 
         };
 
+    }
+
+    function restoreTurnStart() {
+        if (turnStartSnapshot) {
+            const state = getState();
+            for (const key of Object.keys(state)) delete state[key];
+            Object.assign(state, clone(turnStartSnapshot));
+        }
+        resetCurrentTurn();
     }
 
 
@@ -958,17 +913,6 @@
     }
 
 
-    function hasUnusedEight() {
-
-        return turnState.rolls.some(
-            roll =>
-                roll.value === 8 &&
-                !roll.used
-        );
-
-    }
-
-
     function remainingUnusedRolls() {
 
         return turnState.rolls.filter(
@@ -986,6 +930,10 @@
     function selectRoll(
         rollIndex
     ) {
+
+        if (turnState.phase !== "MOVE") {
+            return {success:false, reason:"Resolve every bonus roll before selecting movement."};
+        }
 
         const roll =
             getRoll(
@@ -1172,6 +1120,10 @@
         pieceIds,
         rollIndex
     ) {
+
+        if (turnState.phase !== "MOVE") {
+            return {success:false, reason:"Resolve every bonus roll before entering a piece."};
+        }
 
         const state =
             getState();
@@ -1419,6 +1371,9 @@
         state.availableMoves =
             getAllAvailableActions();
 
+        const noWaste = cancelIfNoWaste();
+        if (noWaste) return noWaste;
+
 
         return {
 
@@ -1453,6 +1408,10 @@
         pieceId,
         rollIndex
     ) {
+
+        if (turnState.phase !== "MOVE") {
+            return {success:false, reason:"Resolve every bonus roll before returning a piece."};
+        }
 
         const roll =
             getRoll(
@@ -1583,6 +1542,9 @@
 
 
         stateAvailableMoves();
+
+        const noWaste = cancelIfNoWaste();
+        if (noWaste) return noWaste;
 
 
         return {
@@ -2162,7 +2124,7 @@
                     valid: false,
 
                     reason:
-                        "Core entry requires at least one capture, unless all opponents are already in Core."
+                        "Core entry requires at least one capture."
 
                 };
 
@@ -2260,39 +2222,13 @@
         }
 
 
-        /*
-         * If an enemy exists, it must be the same type.
-         */
-        const enemy =
-            findAnyEnemyOnDestination(
-                playerColor,
-                destination
-            );
-
-
-        if (enemy) {
-
-            if (
-                !Rules.canCapture(
-                    playerColor,
-                    piece,
-                    enemy.player,
-                    enemy.piece,
-                    false
-                )
-            ) {
-
-                return {
-
-                    valid: false,
-
-                    reason:
-                        "Knight can capture only Knight; King can capture only King."
-
-                };
-
-            }
-
+        /* Reject landing on any enemy type that this piece cannot capture. */
+        const enemies = occupants.filter(occupant => occupant.player !== playerColor);
+        if (enemies.some(occupant => !Rules.canCapture(playerColor, piece, occupant.player, occupant.piece, false))) {
+            return {
+                valid: false,
+                reason: "Knight can capture only Knight; King can capture only King."
+            };
         }
 
 
@@ -2307,7 +2243,7 @@
             safe: false,
 
             capture:
-                Boolean(enemy)
+                enemies.length > 0
 
         };
 
@@ -2322,6 +2258,10 @@
         pieceId,
         rollIndex
     ) {
+
+        if (turnState.phase !== "MOVE") {
+            return {success:false, reason:"Resolve every bonus roll before moving a piece."};
+        }
 
         const state =
             getState();
@@ -2497,11 +2437,7 @@
             )
         ) {
 
-            const enemy =
-                findAnyEnemyOnDestination(
-                    playerColor,
-                    destination
-                );
+            const enemy = findEnemyOnDestination(playerColor, piece, destination);
 
 
             if (enemy) {
@@ -2735,54 +2671,9 @@
         }
 
 
-        /*
-         * No-waste rule:
-         *
-         * If every remaining chunk has no legal assignment,
-         * the turn automatically ends.
-         */
-        if (
-            allRemainingChunksUnusable()
-        ) {
-
-            const end =
-                endTurn(
-                    "no-legal-moves"
-                );
-
-
-            return {
-
-                success: true,
-
-                action:
-                    "move",
-
-                player:
-                    playerColor,
-
-                pieceId,
-
-                destination,
-
-                distance,
-
-                capture:
-                    captureResult,
-
-                reachedCore,
-
-                turnEnded: true,
-
-                reason:
-                    "No legal use for remaining roll-chunks.",
-
-                nextPlayer:
-                    end.nextPlayer
-
-            };
-
-        }
+        /* Any unused chunk without a legal assignment cancels the entire turn. */
+        const noWaste = cancelIfNoWaste();
+        if (noWaste) return {...noWaste, action:"move", pieceId, destination, distance, capture:captureResult, reachedCore, turnEnded:true};
 
 
         return {
@@ -3291,8 +3182,9 @@
         ) {
 
             const enemy =
-                findAnyEnemyOnDestination(
+                findEnemyOnDestination(
                     playerColor,
+                    piece,
                     destination
                 );
 
@@ -3829,29 +3721,19 @@
 
     }
 
-
-    function allRemainingChunksUnusable() {
-
-        const remaining =
-            remainingUnusedRolls();
-
-
-        if (
-            remaining.length === 0
-        ) {
-
-            return false;
-
-        }
-
-
-        return remaining.every(
-            roll =>
-                !isRollUsable(
-                    roll
-                )
-        );
-
+    function cancelIfNoWaste() {
+        const remaining = remainingUnusedRolls();
+        if (!remaining.length || !remaining.some(roll => !isRollUsable(roll))) return null;
+        const player = getCurrentPlayer();
+        restoreTurnStart();
+        const end = endTurn("no-waste-cancelled");
+        return {
+            success: false,
+            cancelled: true,
+            player,
+            nextPlayer: end.nextPlayer,
+            reason: "No-waste rule: an accumulated roll could not be assigned; the whole turn was cancelled."
+        };
     }
 
 
@@ -4648,21 +4530,10 @@
         /*
          * Check split rule.
          */
-        const split =
-            Rules.getSplitRoll(
-                8
-            );
-
-
-        if (
-            !Array.isArray(split) ||
-            split.length !== 2 ||
-            split[0] !== 4 ||
-            split[1] !== 4
-        ) {
+        if (Rules.canSplitRoll(8)) {
 
             errors.push(
-                "8 split rule must be 4+4."
+                "A single gavva roll must not be split."
             );
 
         }
@@ -4777,6 +4648,8 @@
             advanceToNextActivePlayer,
 
             resetCurrentTurn,
+
+            cancelTurn,
 
 
             /*

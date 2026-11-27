@@ -183,6 +183,10 @@
                 background 0.18s ease;
         }
 
+        .player-piece-base { display:flex; flex-wrap:wrap; gap:4px; margin-top:10px; padding-top:8px; border-top:1px solid rgba(255,255,255,.08); }
+        .player-piece-base:empty { display:none; }
+        .player-piece-base .piece { width:32px; height:32px; flex:0 0 32px; }
+
         .player-card.current {
             transform: translateX(3px);
             border-color: rgba(242, 198, 109, 0.65);
@@ -1376,24 +1380,33 @@ const UI = {
 
     selectedRollIndex: null,
 
+    legalDestination: null,
+
     lastRoll: null,
 
     lastCoins: [],
 
     destinationElements: [],
 
-    gameStarted: false
+    gameStarted: false,
+
+    seatModes: {},
+
+    aiTimer: null
 
 };
 
-let SESSION_SETUP = null;
+let START_FROM_SETUP = false;
 try {
-    SESSION_SETUP = JSON.parse(sessionStorage.getItem("astaChammaSetup") || "null");
+    const sessionSetup = JSON.parse(sessionStorage.getItem("astaChammaSetup") || "null");
+    if (sessionSetup && Number.isInteger(sessionSetup.gamePlayerCount)) {
+        START_FROM_SETUP = true;
+        UI.selectedPlayerCount = Math.min(4, Math.max(2, sessionSetup.gamePlayerCount));
+        UI.seatModes = Object.fromEntries((sessionSetup.players || []).map(player => [player.color, player.mode]));
+        sessionStorage.removeItem("astaChammaSetup");
+    }
 } catch (error) {
     console.warn("Could not read game setup:", error);
-}
-if (SESSION_SETUP && Number.isInteger(SESSION_SETUP.gamePlayerCount)) {
-    UI.selectedPlayerCount = Math.min(4, Math.max(2, SESSION_SETUP.gamePlayerCount));
 }
 
 
@@ -1754,7 +1767,16 @@ function renderPlayers() {
                     </div>
 
                 </div>
+
+                <div class="player-piece-base" aria-label="${PLAYER_COLORS[color].name} pieces at base"></div>
             `;
+
+            const base = card.querySelector(".player-piece-base");
+            player.pieces.filter(piece => piece.status !== State.PIECE_STATUS.ACTIVE).forEach(piece => {
+                const element = createPieceElement(color, piece);
+                element.classList.add("at-base");
+                base.appendChild(element);
+            });
 
             playerListElement.appendChild(
                 card
@@ -1863,27 +1885,19 @@ function renderPieces() {
             player.pieces.forEach(
                 piece => {
 
-                    if (
-                        piece.status !==
-                        State.PIECE_STATUS.ACTIVE
-                    ) {
+                    if (piece.status !== State.PIECE_STATUS.ACTIVE) {
 
                         return;
 
                     }
 
-                    if (
-                        piece.position === null
-                    ) {
+                    if (piece.position === null) {
 
                         return;
 
                     }
 
-                    const cell =
-                        boardCells.get(
-                            piece.position
-                        );
+                    const cell = boardCells.get(piece.position);
 
                     if (!cell) {
                         return;
@@ -1974,9 +1988,7 @@ function highlightMovablePieces() {
             "function"
         ) {
 
-            actions =
-                Core.getAllAvailableActions() ||
-                [];
+                actions = Core.getAllAvailableActions() || [];
 
         }
 
@@ -1998,7 +2010,7 @@ function highlightMovablePieces() {
         Array.isArray(actions)
     ) {
 
-        actions.forEach(actionGroup => {
+        actions.filter(actionGroup => actionGroup.rollIndex === UI.selectedRollIndex).forEach(actionGroup => {
             (actionGroup.pieces || []).forEach(action => {
                 const pieceId = action.pieceId;
                 if (!pieceId) return;
@@ -2039,6 +2051,7 @@ function clearDestinations() {
     );
 
     UI.destinationElements = [];
+    UI.legalDestination = null;
 
 }
 
@@ -2072,36 +2085,21 @@ function showAvailableDestinations() {
 
     }
 
-    state.availableMoves.forEach(
-        position => {
+    const group = Core.getAllAvailableActions().find(action => action.rollIndex === UI.selectedRollIndex);
+    const legalMove = group?.pieces.find(action => action.pieceId === state.selectedPieceId && action.action === "move");
+    if (!legalMove) return;
+    UI.legalDestination = legalMove.destination;
+    const cell = boardCells.get(legalMove.destination);
 
-            const cell =
-                boardCells.get(
-                    position
-                );
+    if (!cell) return;
 
-            if (!cell) {
-                return;
-            }
+    const marker = document.createElement("span");
 
-            const marker =
-                document.createElement(
-                    "span"
-                );
+    marker.className = "destination-marker";
 
-            marker.className =
-                "destination-marker";
+    cell.appendChild(marker);
 
-            cell.appendChild(
-                marker
-            );
-
-            UI.destinationElements.push(
-                marker
-            );
-
-        }
-    );
+    UI.destinationElements.push(marker);
 
 }
 
@@ -2141,6 +2139,11 @@ function selectPiece(
 
     }
 
+    if (UI.seatModes[playerColor] === "local") {
+        setStatus("This seat is controlled by AI.", "warning");
+        return;
+    }
+
     if (
         !state.hasRolled
     ) {
@@ -2160,21 +2163,17 @@ function selectPiece(
         const piece = player?.pieces.find(candidate => candidate.id === pieceId);
         if (!piece) return;
 
-        if (piece.status === State.PIECE_STATUS.NEVER_ACTIVATED) {
-            const result = Core.initialEntry([pieceId], UI.selectedRollIndex);
+        if (piece.status !== State.PIECE_STATUS.ACTIVE) {
+            const action = Core.getAllAvailableActions().find(group => group.rollIndex === UI.selectedRollIndex)?.pieces.find(candidate => candidate.pieceId === pieceId);
+            if (!action) { setStatus("That piece cannot use the selected roll.", "warning"); return; }
+            const result = action.action === "initial-entry"
+                ? Core.initialEntry([pieceId], UI.selectedRollIndex)
+                : Core.comeback(pieceId, UI.selectedRollIndex);
             if (!result.success) {
-                setStatus(result.reason, "warning");
-                return;
-            }
-            render();
-            handlePostAction();
-            handleSpecialActions();
-            return;
-        }
-
-        if (piece.status === State.PIECE_STATUS.INACTIVE) {
-            const result = Core.comeback(pieceId, UI.selectedRollIndex);
-            if (!result.success) {
+                if (result.cancelled) {
+                    render();
+                    handlePostAction();
+                }
                 setStatus(result.reason, "warning");
                 return;
             }
@@ -2185,9 +2184,16 @@ function selectPiece(
 
         const result = Core.selectPiece(pieceId);
 
-        if (
-            result === false
-        ) {
+        if (!result?.success) {
+
+            if (result?.cancelled) {
+                clearDestinations();
+                renderGavva([], null);
+                render();
+                handlePostAction();
+                setStatus(result.reason, "warning");
+                return;
+            }
 
             setStatus(
                 "That piece cannot be selected for this roll.",
@@ -2283,11 +2289,7 @@ function attemptMoveTo(
 
     }
 
-    if (
-        !state.availableMoves.includes(
-            position
-        )
-    ) {
+        if (position !== UI.legalDestination) {
 
         return;
 
@@ -2297,12 +2299,19 @@ function attemptMoveTo(
 
         const result = Core.movePiece(state.selectedPieceId, UI.selectedRollIndex);
 
-        if (
-            result === false
-        ) {
+        if (!result?.success) {
+
+            if (result?.cancelled) {
+                clearDestinations();
+                setStatus(result.reason, "warning");
+                renderGavva([], null);
+                render();
+                handlePostAction();
+                return;
+            }
 
             setStatus(
-                "That destination is not legal.",
+                result?.reason || "That destination is not legal.",
                 "warning"
             );
 
@@ -2313,8 +2322,8 @@ function attemptMoveTo(
         clearDestinations();
 
         setStatus(
-            "Move completed.",
-            "success"
+            result.cancelled ? result.reason : "Move completed.",
+            result.cancelled ? "warning" : "success"
         );
 
         render();
@@ -2356,6 +2365,8 @@ function handleRoll() {
 
     }
 
+    if (UI.seatModes[state.currentPlayer] === "local") return;
+
     if (
         state.hasRolled
     ) {
@@ -2374,22 +2385,12 @@ function handleRoll() {
         const result =
             Core.rollGavva();
 
-        if (!result || !result.success) {
-
-            setStatus(
-                "The gavva could not be cast.",
-                "error"
-            );
-
-            return;
-
-        }
-
         if (!result.success) {
             setStatus(result.reason || "The gavva could not be cast.", result.cancelled ? "warning" : "error");
             if (result.cancelled) {
                 renderGavva([], null);
                 handlePostAction();
+                setStatus(result.reason, "warning");
             }
             return;
         }
@@ -2537,10 +2538,21 @@ function handleRollOptions() {
 
     const turn = Core.getTurnState();
     const rollRecords = turn.rolls || [];
-    const latestIndex = rollRecords.length - 1;
-    if (latestIndex >= 0 && rollRecords[latestIndex].value === 8 && !rollRecords[latestIndex].used) {
-        UI.selectedRollIndex = latestIndex;
-        splitButton.classList.add("visible");
+    UI.selectedRollIndex = null;
+
+    if (turn.phase === "ROLL") {
+        setStatus("An 8 or bonus roll gives another cast. Resolve all casts before moving.", "success");
+        rollButton.disabled = false;
+        return;
+    }
+
+    if (rollRecords.length && Core.getAllAvailableActions().every(group => group.pieces.length === 0)) {
+        const result = Core.cancelTurn("No legal assignment for the accumulated rolls.");
+        renderGavva([], null);
+        render();
+        handlePostAction();
+        setStatus(result.reason, "warning");
+        return;
     }
 
     /*
@@ -2607,8 +2619,7 @@ function handleRollOptions() {
 
     }
 
-    rollButton.disabled =
-        true;
+    rollButton.disabled = true;
 
 }
 
@@ -2626,9 +2637,7 @@ function selectRollChunk(
         const result =
             Core.selectRoll(rollIndex);
 
-        if (
-            result === false
-        ) {
+        if (!result?.success) {
 
             setStatus(
                 "That roll chunk cannot be selected.",
@@ -2641,6 +2650,7 @@ function selectRollChunk(
 
         UI.selectedRollIndex = rollIndex;
         UI.selectedChunk = Core.getTurnState().rolls[rollIndex].value;
+        splitButton.classList.remove("visible");
 
         document
             .querySelectorAll(
@@ -2691,12 +2701,13 @@ function selectRollChunk(
 
 function handleSplit() {
 
+    setStatus("A single gavva roll cannot be split. Assign each full roll to one piece.", "warning");
+    return;
+
     const state =
         State.getGameState();
 
-    if (
-        state.lastRoll !== 8
-    ) {
+    if (Core.getTurnState().rolls[UI.selectedRollIndex]?.value !== 8) {
 
         setStatus(
             "Only an 8 can be split.",
@@ -2812,6 +2823,68 @@ function handleSpecialActions() {
    POST ACTION
    ============================================================ */
 
+function scheduleAiTurn() {
+    clearTimeout(UI.aiTimer);
+    const state = State.getGameState();
+    if (!state.started || state.gameOver) return;
+    const mode = UI.seatModes[state.currentPlayer];
+    if (mode !== "local") return;
+    UI.aiTimer = setTimeout(runLocalAiStep, 450);
+}
+
+function runLocalAiStep() {
+    const state = State.getGameState();
+    if (!state.started || state.gameOver || UI.seatModes[state.currentPlayer] !== "local") return;
+
+    if (Core.getTurnState().phase === "ROLL") {
+        const roll = Core.rollGavva();
+        if (roll.success) {
+            UI.lastRoll = roll.roll;
+            UI.lastCoins = roll.gavva || [];
+            renderGavva(UI.lastCoins, roll.roll);
+            render();
+            handleRollOptions();
+        } else {
+            if (roll.cancelled) {
+                renderGavva([], null);
+                render();
+                setStatus(roll.reason, "warning");
+            }
+        }
+        scheduleAiTurn();
+        return;
+    }
+
+    const groups = Core.getAllAvailableActions();
+    const choices = groups.flatMap(group => (group.pieces || []).map(action => ({...action, rollIndex:group.rollIndex})));
+    if (!choices.length) {
+        const result = Core.cancelTurn("No legal assignment for the accumulated rolls.");
+        renderGavva([], null);
+        render();
+        handlePostAction();
+        setStatus(result.reason, "warning");
+        return;
+    }
+
+    choices.sort((a,b) => Number(b.destination === State.CORE_POSITION) - Number(a.destination === State.CORE_POSITION));
+    const choice = choices[0];
+    Core.selectRoll(choice.rollIndex);
+    UI.selectedRollIndex = choice.rollIndex;
+    let result;
+    if (choice.action === "initial-entry") result = Core.initialEntry([choice.pieceId], choice.rollIndex);
+    else if (choice.action === "comeback") result = Core.comeback(choice.pieceId, choice.rollIndex);
+    else {
+        Core.selectPiece(choice.pieceId);
+        result = Core.movePiece(choice.pieceId, choice.rollIndex);
+    }
+    if (!result?.success) setStatus(result?.reason || "Local AI could not resolve its move.", "warning");
+    else setStatus("Local AI moved.", "success");
+    UI.legalDestination = null;
+    render();
+    handleRollOptions();
+    handlePostAction();
+}
+
 function handlePostAction() {
 
     const state =
@@ -2837,6 +2910,7 @@ function handlePostAction() {
     ) {
 
         highlightMovablePieces();
+        scheduleAiTurn();
 
         return;
 
@@ -2851,6 +2925,7 @@ function handlePostAction() {
     );
 
     render();
+    scheduleAiTurn();
 
 }
 
@@ -2929,7 +3004,8 @@ function render() {
     rollButton.disabled =
         !state.started ||
         state.gameOver ||
-        state.hasRolled;
+        state.hasRolled ||
+        UI.seatModes[state.currentPlayer] === "local";
 
 }
 
@@ -2979,6 +3055,7 @@ function startGame() {
         );
 
         render();
+        scheduleAiTurn();
 
     } catch (error) {
 
@@ -3327,9 +3404,7 @@ function validateEngine() {
 
     }
 
-    /*
-     * Validate 8 → 4+4.
-     */
+    /* Validate that single gavva rolls remain indivisible. */
 
     if (
         Rules &&
@@ -3337,18 +3412,10 @@ function validateEngine() {
         "function"
     ) {
 
-        const split =
-            Rules.getSplitRoll(8);
-
-        if (
-            !Array.isArray(split) ||
-            split.length !== 2 ||
-            split[0] !== 4 ||
-            split[1] !== 4
-        ) {
+        if (Rules.canSplitRoll(8)) {
 
             errors.push(
-                "8 split rule is not 4+4."
+                "A single gavva roll can be split."
             );
 
         }
@@ -3458,14 +3525,12 @@ function initializeUI() {
 
     validateEngine();
 
-    if (SESSION_SETUP) {
+    if (START_FROM_SETUP) {
         const countButton = document.querySelector(`#player-count button[data-count="${UI.selectedPlayerCount}"]`);
         if (countButton) {
             document.querySelectorAll("#player-count button").forEach(button => button.classList.toggle("selected", button === countButton));
         }
         startGame();
-        setStatus("Setup loaded. AI seat automation is not connected yet.", "warning");
-        sessionStorage.removeItem("astaChammaSetup");
         return;
     }
 

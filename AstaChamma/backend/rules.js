@@ -370,10 +370,7 @@ function canPieceUseRoll(
 function canSplitRoll(
     roll
 ) {
-
-    return (
-        roll === 8
-    );
+    return false;
 
 }
 
@@ -784,17 +781,15 @@ function canPlayerEnterCore(
     }
 
 
-    /*
-     * Exception:
-     *
-     * No opponent piece remains outside Core.
-     */
+    return false;
 
-    return areAllOpponentsInCore(
-        state,
-        playerColor
-    );
+}
 
+function getPieceActionType(piece, roll) {
+    if (canInitialActivatePiece(piece, roll)) return "initial-entry";
+    if (canPieceComeback(piece, roll)) return "comeback";
+    if (canPieceUseRoll(piece, roll)) return "move";
+    return null;
 }
 
 
@@ -1614,6 +1609,7 @@ window.AstaChammaRules = Object.freeze({
     hasCapturePermission,
     areAllOpponentsInCore,
     canPlayerEnterCore,
+    getPieceActionType,
     canEnterCore,
 
     /* Inner area */

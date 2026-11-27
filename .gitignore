@@ -14,6 +14,7 @@
 
 # Allow these specific files at root
 !.gitignore
+!LICENSE
 !AstaChamma.html
 !index.html
 !README.md

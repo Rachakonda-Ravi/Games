@@ -1,49 +1,105 @@
-# Games
+# Ravi’s Games
 
-A collection of browser based tabletop and classic games built with HTML, CSS, and JavaScript. The games run in a modern browser without installation.
+A small collection of browser games built with HTML, CSS, and vanilla JavaScript. Each game runs in the browser without a package install or application server. The source is designed for local play; no shared online multiplayer service is included.
+
+**Play:** [Ravi’s Games on GitHub Pages](https://rachakonda-ravi.github.io/Games/)
+
+**Source:** [Rachakonda-Ravi/Games](https://github.com/Rachakonda-Ravi/Games)
 
 ## Games
 
-- **AstaChamma** — traditional Indian board game with gavva rolls, safe squares, captures, Knights, and Kings.
-- **Snakes & Ladders** — classic 100 square board with local multiplayer and computer play.
-- **Tambola** — Housie number caller with number history, voice announcements, themes, sound effects, and saved preferences.
-- **Tic-Tac-Toe** — local two player and Minimax AI modes, with optional external AI providers.
+| Game | Open from the home page | What it includes |
+| --- | --- | --- |
+| AstaChamma | **Asta-Chamma** | Gavva rolls, Knights and a King, player setup for 1–4 seats, person or local AI seats, and a central Core. |
+| Snakes & Ladders | **Snakes & Ladders** | 1–100 board, local multiplayer or a computer opponent, configurable randomized snakes and ladders, themes, sound settings, and exact-100 victory. |
+| Tambola (Bingo) | **Tambola (Bingo)** | A 1–90 number caller with no-repeat draws, called-number history, voice announcements, sound effects, themes, and saved game/preferences. It is a caller; players use their own tickets. |
+| Tic-Tac-Toe | **TicTacToe** | Two-player local play or an offline Minimax opponent, score and round tracking, themes, sound, animations, and round settings. |
+
+### AstaChamma
+
+The home page links to the root `AstaChamma.html` setup. Choose 1–4 player seats and assign each seat to a person or local AI; one-player setup creates a local-AI opponent. Setup is passed to the game page in session storage.
+
+The game implementation is being integrated from a modular browser engine. Its code covers the 24-space outer route, center Core, three Knights and one King per player, gavva rolls, safe positions, type-matched captures, bonus rolls, Core entry, and turn movement assignment. The agreed rules also include an 8-triggered extra roll, 32-point turn limit, Teen Tigada cancellation, indivisible rolls, the no-waste rule, even-roll King movement, and a capture requirement before Core entry. These rules still need broader browser play-throughs and edge-case regression checks before the game should be described as fully verified.
+
+The nested page currently loads `state.js`, `coins.js`, `gameplay.js`, `rules.js`, and `core.js`. `actions.js` and `turn.js` are also in the repository, but are not loaded by the current page. The live UI and loaded engine are the current runtime path.
+
+### Snakes & Ladders
+
+Play locally with other people or against the built-in computer player. The board uses numbered squares 1–100. Game setup includes player and snake/ladder configuration; the page protects squares 1 and 100 and prevents endpoint reuse when generating snakes and ladders. Reaching 100 requires an exact roll. Themes, sound settings, and other preferences are saved in the browser.
+
+### Tambola
+
+Draw numbers from 1 to 90 without repeats, review the called-number grid and recent calls, and reset the caller when starting another game. Optional browser speech announces calls when supported and enabled. The page also provides themes, animation preferences, and sound effects. It does not generate Tambola tickets or adjudicate claims.
+
+### Tic-Tac-Toe
+
+Choose local two-player mode or play against the built-in Minimax AI. The page tracks scores, rounds, and draws; highlights winning lines; and offers themes, sound, animation, starter, and auto-reset settings. No remote AI provider or API key is used.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this folder with any static file server. The home page links to each game. GitHub Pages hosts the public version at [rachakonda-ravi.github.io/Games](https://rachakonda-ravi.github.io/Games).
+You can open `index.html` directly in a modern browser. Serving the folder over HTTP is recommended, especially for consistent storage and browser behavior:
 
-## Project layout
+```sh
+python -m http.server 8000
+```
+
+Then open [http://localhost:8000](http://localhost:8000). Python is only used to serve the static files; the games themselves run in the browser.
+
+## Project structure
 
 ```text
 Games/
-├── .github/workflows/deploy.yml
-├── AstaChamma.html                 # Current home page entry
+├── .github/
+│   └── workflows/deploy.yml       # Validate local page assets and deploy Pages
+├── AstaChamma.html                # AstaChamma seat setup
 ├── AstaChamma/
-│   ├── AstaChamma.html             # Modular UI (integration in progress)
-│   ├── backend/                    # Browser-side game modules
-│   └── frontend/                   # Board and UI styles
-├── img/
-├── index.html
-├── S&L.html
-├── Tambola.html
-├── TicTacToe.html
+│   ├── AstaChamma.html            # AstaChamma board, UI, and local AI flow
+│   ├── backend/
+│   │   ├── state.js               # Player and piece state
+│   │   ├── coins.js               # Gavva results
+│   │   ├── gameplay.js             # Board routes and coordinates
+│   │   ├── rules.js                # Rule and move validation
+│   │   ├── core.js                 # Loaded game engine/controller
+│   │   ├── actions.js              # Present, currently not loaded by the page
+│   │   └── turn.js                 # Present, currently not loaded by the page
+│   └── frontend/
+│       ├── board.css
+│       └── ui.css
+├── img/                            # Shared image assets
+├── index.html                      # Home page and theme toggle
+├── LICENSE
+├── S&L.html                        # Snakes & Ladders
+├── Tambola.html                    # Tambola caller
+├── TicTacToe.html                  # Tic-Tac-Toe
 └── README.md
 ```
 
-The root `AstaChamma.html` remains the version linked from the home page. The nested modular page is not yet wired to the checked-in module paths; see `PROJECT_HANDOFF.md` for integration notes.
+Most games are self-contained HTML pages. AstaChamma is the exception: its nested page loads the engine scripts and styles from neighboring files. Keep those relative paths intact when moving or renaming files.
+
+## Browser storage and capabilities
+
+- Theme and game preferences, scores, or active caller state are stored in browser storage where the game implements persistence. AstaChamma uses session storage to hand setup choices to its game page.
+- Storage is local to the browser and device. Clearing site data may reset saved progress or preferences.
+- Tambola voice announcements use the browser’s Web Speech API and depend on available voices and browser support. Speech is optional.
+- Sound effects use browser audio capabilities. Browsers may require a user interaction before audio can start.
+- Multiplayer is local to the same device/browser session. Online rooms, invites, matchmaking, synchronization, and chat are future work, not current features.
 
 ## Deployment
 
-The GitHub Actions workflow publishes the static files to GitHub Pages when changes are pushed to `main`.
+GitHub Actions publishes the static project to GitHub Pages when code is pushed to `main`. The workflow can also be started manually from the repository’s **Actions** tab. It checks local page assets, packages the repository, and deploys the artifact. No build or dependency installation is needed.
 
-## Tic-Tac-Toe external AI
+For deployment, the repository’s Pages publishing source must be **GitHub Actions**. The workflow needs permission to read the Actions artifact and publish to Pages. Check the latest **Deploy to GitHub Pages** run in Actions; the live site only reflects a change after a successful deployment.
 
-The local Minimax opponent works without an API key. Optional external providers require a user supplied key. The key is held in page memory and is not written to local storage. Requests go directly from the browser to the selected provider, so use a key intended for browser-side use and review that provider's key restrictions.
+## Development notes
 
-## License
+- Keep game pages usable without a backend and avoid putting secrets in HTML or JavaScript.
+- Test changes both by opening the affected page and by checking links/assets from the home page.
+- For AstaChamma rule changes, update the engine and verify the UI passes the selected rolls and player count correctly.
+- The GitHub Pages workflow validates local file references; it does not run gameplay or browser automation tests.
 
-No standard open source license is currently included. Ask the repository owner before reusing or redistributing the games.
+## License and assets
+
+Original project source code is offered under the MIT License; see [`LICENSE`](LICENSE). The repository does not record the provenance or separate licensing terms for the images in `img/`. The MIT grant should not be assumed to cover assets whose rights are not held by the project author.
 
 ## Author
 

@@ -60,12 +60,10 @@ html[data-theme=neon]{--accent:#22d3ee;--accent2:#f472b6;--xColor:#22d3ee;--oCol
 .aiMenuItem:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.12)}
 .aiMenuItem.active{background:rgba(255,255,255,.10);border-color:color-mix(in oklab,var(--accent2) 65%,transparent)}
 .aiMenuItem .aiIcon{width:28px;text-align:center;font-size:19px}.aiMenuItem span:last-child{display:grid;gap:2px}.aiMenuItem strong{font-size:13px}.aiMenuItem small{font-size:10px;color:rgba(255,255,255,.58);font-weight:750}
-.geminiIcon{color:#60a5fa}.claudeIcon{color:#f59e0b}
 .logo{display:grid;place-items:center;font-size:20px;font-weight:900;overflow:hidden}
 #modeLogo{font-size:20px}
 .themeActions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.themeActions .btn{width:100%}
-.aiDialogGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.aiDialogItem{appearance:none;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.045);color:var(--text);cursor:pointer;transition:.14s ease}.aiDialogItem:hover{transform:translateY(-1px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}.aiDialogItem.active{border-color:color-mix(in oklab,var(--accent2) 72%,transparent);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent2) 13%,transparent);background:rgba(255,255,255,.09)}.dialogAiIcon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);font-size:21px}.aiDialogItem span:last-child{display:grid;gap:3px}.aiDialogItem strong{font-size:14px}.aiDialogItem small{font-size:11px;color:rgba(255,255,255,.62);font-weight:700}.openaiLogo{font-size:24px}.geminiLogo{color:#60a5fa;font-size:25px}.claudeLogo{color:#f59e0b;font-size:24px}.aiDialogExternal{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.12)}
-.aiRoleBadge{display:inline-flex;align-items:center;justify-content:center;width:max-content;max-width:100%;padding:7px 11px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(255,255,255,.07);font-size:12px;font-weight:850;color:rgba(255,255,255,.9)}
+.aiDialogGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.aiDialogItem{appearance:none;display:flex;align-items:center;gap:12px;text-align:left;padding:14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.045);color:var(--text);cursor:pointer;transition:.14s ease}.aiDialogItem:hover{transform:translateY(-1px);background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28)}.aiDialogItem.active{border-color:color-mix(in oklab,var(--accent2) 72%,transparent);box-shadow:0 0 0 3px color-mix(in oklab,var(--accent2) 13%,transparent);background:rgba(255,255,255,.09)}.dialogAiIcon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:12px;background:rgba(255,255,255,.08);font-size:21px}.aiDialogItem span:last-child{display:grid;gap:3px}.aiDialogItem strong{font-size:14px}.aiDialogItem small{font-size:11px;color:rgba(255,255,255,.62);font-weight:700}
 @media(max-width:720px){.aiDialogGrid{grid-template-columns:1fr}.themeActions{grid-template-columns:1fr 1fr}}
 .header-btn,.btn,.modeBtn,.themeBtn{appearance:none;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),rgba(255,255,255,.06));color:var(--text);border-radius:14px;padding:10px 12px;font-weight:850;cursor:pointer;transition:.12s ease}
 .header-btn:hover,.btn:hover,.modeBtn:hover,.themeBtn:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.32)}
@@ -94,9 +92,8 @@ html[data-theme=neon]{--accent:#22d3ee;--accent2:#f472b6;--xColor:#22d3ee;--oCol
 .modeBox{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.modeBtn{width:100%}.modeBtn[aria-pressed=true]{border-color:color-mix(in oklab,var(--accent2) 70%,rgba(255,255,255,.18));box-shadow:0 0 0 3px color-mix(in oklab,var(--accent2) 18%,transparent)}
 dialog{width:min(680px,94vw);border:1px solid rgba(255,255,255,.22);border-radius:18px;padding:0;color:var(--text);background:linear-gradient(180deg,rgba(16,26,53,.96),rgba(11,16,32,.96));box-shadow:var(--shadow);overflow:hidden}dialog::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
 .dlgHero{padding:16px;background:radial-gradient(600px 220px at 10% 10%,color-mix(in oklab,var(--accent2) 40%,transparent),transparent 60%),radial-gradient(560px 220px at 90% 40%,color-mix(in oklab,var(--accent) 38%,transparent),transparent 65%),rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.14);display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.dlgTitle{font-weight:950;font-size:16px;margin:0}.dlgSub{margin-top:6px;color:rgba(255,255,255,.72);font-weight:800;font-size:12.5px;line-height:1.35}.xBtn{border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--text);border-radius:12px;padding:8px 10px;cursor:pointer;font-weight:950}.dlgBody{padding:14px 16px 6px}.dlgFoot{padding:12px 16px 16px;display:flex;justify-content:flex-end;gap:10px}
-.settingsList{display:grid;gap:10px}.settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.18)}.settingRow .label{display:grid;gap:4px}.settingRow .name{font-weight:950}.settingRow .desc{font-size:12.5px;color:rgba(255,255,255,.65);font-weight:800}.toggle{display:flex;align-items:center;gap:10px;font-weight:900}.select,.textInput{border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:var(--text);border-radius:12px;padding:8px 10px;font-weight:850}.textInput{width:100%;font-weight:700}.aiGrid{display:grid;gap:8px;min-width:260px;max-width:340px}.aiActions{display:flex;gap:8px;flex-wrap:wrap}.aiStatus{font-size:12px;color:rgba(255,255,255,.68);line-height:1.4}.warning{color:#fbbf24}.success{color:#34d399}.error{color:#fb7185}
-.aiChoiceGrid{display:grid;gap:8px}.aiChoice{appearance:none;text-align:left;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.045);color:var(--text);border-radius:14px;padding:10px 11px;cursor:pointer;display:grid;gap:3px;transition:.12s ease}.aiChoice:hover{transform:translateY(-1px);border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.08)}.aiChoice.active{border-color:color-mix(in oklab,var(--accent2) 70%,rgba(255,255,255,.18));box-shadow:0 0 0 3px color-mix(in oklab,var(--accent2) 16%,transparent);background:rgba(255,255,255,.09)}.aiChoice strong{font-size:13px}.aiChoice span{font-size:11px;color:rgba(255,255,255,.62);font-weight:750}.aiQuickSettings{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid rgba(255,255,255,.12)}
-@media(max-width:980px){.layout{grid-template-columns:1fr}.panel{width:100%}}@media(max-width:520px){:root{--cell:88px;--gap:10px}.header{grid-template-columns:1fr auto 1fr}.board{padding:4px}.pill{min-width:170px}.settingRow{align-items:flex-start;flex-direction:column}.aiGrid{max-width:none;width:100%}}
+.settingsList{display:grid;gap:10px}.settingRow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px;border-radius:18px;border:1px solid rgba(255,255,255,.14);background:rgba(0,0,0,.18)}.settingRow .label{display:grid;gap:4px}.settingRow .name{font-weight:950}.settingRow .desc{font-size:12.5px;color:rgba(255,255,255,.65);font-weight:800}.toggle{display:flex;align-items:center;gap:10px;font-weight:900}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.panel{width:100%}}@media(max-width:520px){:root{--cell:88px;--gap:10px}.header{grid-template-columns:1fr auto 1fr}.board{padding:4px}.pill{min-width:170px}.settingRow{align-items:flex-start;flex-direction:column}}
 </style>
 </head>
 
@@ -138,6 +135,7 @@ dialog{width:min(680px,94vw);border:1px solid rgba(255,255,255,.22);border-radiu
 <div class="pill" id="turnPill">Turn: ❌ X</div>
 <div class="chip chip-warn" id="statusChip">Playing</div>
 </div>
+<p id="gameNote" class="tiny" aria-live="polite"></p>
 <div class="board" id="board" role="grid" aria-label="Tic-Tac-Toe board">
 <button class="cell" type="button" data-index="0" aria-label="Cell 1"><span class="mark"></span></button>
 <button class="cell" type="button" data-index="1" aria-label="Cell 2"><span class="mark"></span></button>
@@ -175,29 +173,8 @@ dialog{width:min(680px,94vw);border:1px solid rgba(255,255,255,.22);border-radiu
       <span class="dialogAiIcon">🧑‍💻</span><span><strong>Player</strong><small>Two-player local game</small></span>
     </button>
     <button class="aiDialogItem" type="button" data-ai="local">
-      <span class="dialogAiIcon">🤖</span><span><strong>Local AI</strong><small>Offline Minimax · no API key</small></span>
+      <span class="dialogAiIcon">🤖</span><span><strong>Local AI</strong><small>Offline Minimax opponent</small></span>
     </button>
-    <button class="aiDialogItem" type="button" data-ai="openai">
-      <span class="dialogAiIcon openaiLogo">◉</span><span><strong>ChatGPT</strong><small>OpenAI · API key required</small></span>
-    </button>
-    <button class="aiDialogItem" type="button" data-ai="gemini">
-      <span class="dialogAiIcon geminiLogo">✦</span><span><strong>Gemini</strong><small>Google · API key required</small></span>
-    </button>
-    <button class="aiDialogItem" type="button" data-ai="anthropic">
-      <span class="dialogAiIcon claudeLogo">✺</span><span><strong>Claude</strong><small>Anthropic · API key required</small></span>
-    </button>
-  </div>
-  <div id="aiDialogExternal" class="aiDialogExternal" hidden>
-    <div class="aiRoleBadge" id="aiRoleBadge">You: X · AI: O</div>
-    <div class="settingRow">
-      <div class="label"><div class="name" id="dialogProviderTitle">External AI</div><div class="desc">The API key stays in memory and is not saved to localStorage. Never embed a personal key in this HTML.</div></div>
-      <div class="aiGrid">
-        <input class="textInput" id="dialogAiModel" placeholder="Model name" autocomplete="off" spellcheck="false">
-        <input class="textInput" id="dialogAiApiKey" type="password" placeholder="API key" autocomplete="off" spellcheck="false">
-        <div class="aiActions"><button class="btn" id="dialogTestAiBtn" type="button">Test connection</button><button class="btn" id="dialogClearAiBtn" type="button">Clear key</button></div>
-        <div class="aiStatus" id="dialogAiStatus">No API key entered.</div>
-      </div>
-    </div>
   </div>
 </div>
 <div class="dlgFoot"><button class="btn" data-close="aiDlg">Close</button></div>
@@ -205,12 +182,12 @@ dialog{width:min(680px,94vw);border:1px solid rgba(255,255,255,.22);border-radiu
 
 <dialog id="rulesDlg">
 <div class="dlgHero"><div><h3 class="dlgTitle">Rules</h3><div class="dlgSub">Alternate turns. 3-in-a-row wins. Full board without a win is a draw.</div></div><button class="xBtn" data-close="rulesDlg">✕</button></div>
-<div class="dlgBody"><div class="card"><div class="tiny" style="line-height:1.5">VS Player: two humans.<br>VS AI: human and AI use opposite X/O marks; alternating the starter swaps their roles.<br>AI moves are validated before they touch the board.<br>True AI keys are never stored in localStorage.</div></div></div>
+<div class="dlgBody"><div class="card"><div class="tiny" style="line-height:1.5">VS Player: two humans.<br>VS Local AI: the Minimax opponent runs offline; human and AI use opposite X/O marks.<br>AI moves are validated before they touch the board.</div></div></div>
 <div class="dlgFoot"><button class="btn" data-close="rulesDlg">Close</button></div>
 </dialog>
 
 <dialog id="settingsDlg">
-<div class="dlgHero"><div><h3 class="dlgTitle">Settings</h3><div class="dlgSub">Game preferences are saved. API keys are session-only.</div></div><button class="xBtn" data-close="settingsDlg">✕</button></div>
+<div class="dlgHero"><div><h3 class="dlgTitle">Settings</h3><div class="dlgSub">Game preferences are saved on this device.</div></div><button class="xBtn" data-close="settingsDlg">✕</button></div>
 <div class="dlgBody"><div class="settingsList">
 <div class="settingRow"><div class="label"><div class="name">Animations</div><div class="desc">Pop effect when placing a mark.</div></div><label class="toggle"><input id="animToggle" type="checkbox" checked> On</label></div>
 <div class="settingRow"><div class="label"><div class="name">Sound</div><div class="desc">Move + win/draw tones.</div></div><label class="toggle"><input id="soundToggle" type="checkbox" checked> On</label></div>
@@ -219,17 +196,7 @@ dialog{width:min(680px,94vw);border:1px solid rgba(255,255,255,.22);border-radiu
 <div class="settingRow"><div class="label"><div class="name">Starter alternates</div><div class="desc">Alternate X/O between rounds.</div></div><label class="toggle"><input id="altStarterToggle" type="checkbox"> On</label></div>
 <div class="settingRow"><div class="label"><div class="name">Animated background</div></div><label class="toggle"><input id="bgAnimToggle" type="checkbox" checked> On</label></div>
 
-<div class="settingRow"><div class="label"><div class="name">AI Engine</div><div class="desc">Local perfect AI or one of three external AI providers.</div></div><select class="select" id="aiModeSelect"><option value="local">Local Minimax</option><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option><option value="anthropic">Anthropic Claude</option></select></div>
-
-<div class="settingRow" id="externalAiSettings" hidden>
-<div class="label"><div class="name" id="providerTitle">External AI</div><div class="desc">Key is kept only in memory. Direct browser API calls are convenient for testing, but a backend proxy is safer for public deployment.</div></div>
-<div class="aiGrid">
-<input class="textInput" id="aiModel" placeholder="Model name" autocomplete="off" spellcheck="false">
-<input class="textInput" id="aiApiKey" type="password" placeholder="API key" autocomplete="off" spellcheck="false">
-<div class="aiActions"><button class="btn" id="testAiBtn" type="button">Test connection</button><button class="btn" id="clearAiBtn" type="button">Clear key</button></div>
-<div class="aiStatus" id="aiStatus">No API key entered.</div>
-</div>
-</div>
+<div class="settingRow"><div class="label"><div class="name">AI Engine</div><div class="desc">Offline Minimax opponent.</div></div><span class="tiny">Local AI</span></div>
 </div></div>
 <div class="dlgFoot"><button class="btn" data-close="settingsDlg">Close</button></div>
 </dialog>
@@ -253,8 +220,7 @@ const subtitle=document.getElementById("subtitle"),themeName=document.getElement
 
 const settingsBtn=document.getElementById("settingsBtn"),rulesBtn=document.getElementById("rulesBtn");
 const aiMenuBtn=document.getElementById("aiMenuBtn"),aiMenuIcon=document.getElementById("aiMenuIcon"),aiMenuText=document.getElementById("aiMenuText"),modeLogo=document.getElementById("modeLogo");
-const aiDlg=document.getElementById("aiDlg"),aiDialogItems=[...document.querySelectorAll(".aiDialogItem")],aiDialogExternal=document.getElementById("aiDialogExternal"),dialogProviderTitle=document.getElementById("dialogProviderTitle"),dialogAiModel=document.getElementById("dialogAiModel"),dialogAiApiKey=document.getElementById("dialogAiApiKey"),dialogTestAiBtn=document.getElementById("dialogTestAiBtn"),dialogClearAiBtn=document.getElementById("dialogClearAiBtn"),dialogAiStatus=document.getElementById("dialogAiStatus");
-const aiRoleBadge=document.getElementById("aiRoleBadge");
+const aiDlg=document.getElementById("aiDlg"),aiDialogItems=[...document.querySelectorAll(".aiDialogItem")];
 const rulesDlg=document.getElementById("rulesDlg"),settingsDlg=document.getElementById("settingsDlg");
 const resetBtn=document.getElementById("resetBtn"),newRoundBtn=document.getElementById("newRoundBtn");
 
@@ -262,13 +228,6 @@ const themeBtns=[...document.querySelectorAll(".themeBtn")];
 const animToggle=document.getElementById("animToggle"),soundToggle=document.getElementById("soundToggle");
 const autoResetToggle=document.getElementById("autoResetToggle"),autoResetDelay=document.getElementById("autoResetDelay");
 const altStarterToggle=document.getElementById("altStarterToggle"),bgAnimToggle=document.getElementById("bgAnimToggle");
-const aiModeSelect=document.getElementById("aiModeSelect"),externalAiSettings=document.getElementById("externalAiSettings");
-const providerTitle=document.getElementById("providerTitle"),aiModel=document.getElementById("aiModel"),aiApiKey=document.getElementById("aiApiKey");
-const aiChooserCard=document.getElementById("aiChooserCard"),activeAiLabel=document.getElementById("activeAiLabel");
-const aiChoices=[...document.querySelectorAll(".aiChoice")],aiQuickSettings=document.getElementById("aiQuickSettings");
-const quickAiModel=document.getElementById("quickAiModel"),quickAiApiKey=document.getElementById("quickAiApiKey");
-const quickTestAiBtn=document.getElementById("quickTestAiBtn"),quickClearAiBtn=document.getElementById("quickClearAiBtn"),quickAiStatus=document.getElementById("quickAiStatus");
-const testAiBtn=document.getElementById("testAiBtn"),clearAiBtn=document.getElementById("clearAiBtn"),aiStatus=document.getElementById("aiStatus");
 
 const defaults={
 theme:"aurora",mode:"PVP",starter:"X",
@@ -278,8 +237,6 @@ score:{x:0,o:0,rounds:0,draws:0}
 let appState=loadState();
 let board=Array(9).fill("");
 let turn="X",over=false,lastResult=null,pendingTimer=null,aiTimer=null,aiThinking=false;
-
-const aiConfig={provider:"local",model:"",apiKey:""};
 
 function cloneDefaults(){return JSON.parse(JSON.stringify(defaults))}
 function loadState(){
@@ -306,10 +263,7 @@ function getAiPlayer(){
 function getHumanPlayer(){
   return isAiGame()?(getAiPlayer()==="X"?"O":"X"):null;
 }
-function isExternalAi(){return isAiGame()&&aiConfig.provider!=="local"}
-
 function setStatus(text,kind="warn"){statusChip.textContent=text;statusChip.className="chip chip-"+kind}
-function setAiStatus(text,kind=""){aiStatus.textContent=text;aiStatus.className="aiStatus"+(kind?" "+kind:"")}
 
 function getWinnerFor(b){
   for(const [a,c,d] of WINS)if(b[a]&&b[a]===b[c]&&b[a]===b[d])return{winner:b[a],line:[a,c,d]};
@@ -332,43 +286,25 @@ function render(){
   const line=winner?.line||[];
   line.forEach(i=>cells[i].classList.add("win"));
   turnPill.textContent=over?(winner?.winner==="draw"?"Draw":`Winner: ${winner?.winner==="X"?"❌ X":"⭕ O"}`):`Turn: ${turn==="X"?"❌ X":"⭕ O"}`;
-  if(!over)setStatus(isAiGame()&&turn===getAiPlayer()?(aiConfig.provider==="local"?"Local AI thinking…":"AI thinking…"):`${turn==="X"?"❌ X":"⭕ O"} to move`,"warn");
+  if(!over)setStatus(isAiGame()&&turn===getAiPlayer()?"Local AI thinking…":`${turn==="X"?"❌ X":"⭕ O"} to move`,"warn");
 }
 function renderScore(){xScore.textContent=appState.score.x;oScore.textContent=appState.score.o;roundsEl.textContent=appState.score.rounds;drawsEl.textContent=appState.score.draws}
 const MODE_UI={
   player:{icon:"🧑‍💻",label:"Player",subtitle:"VS Player"},
-  local:{icon:"🤖",label:"Local AI",subtitle:"VS Local AI"},
-  openai:{icon:"◉",label:"ChatGPT",subtitle:"VS ChatGPT"},
-  gemini:{icon:"✦",label:"Gemini",subtitle:"VS Gemini"},
-  anthropic:{icon:"✺",label:"Claude",subtitle:"VS Claude"}
+  local:{icon:"🤖",label:"Local AI",subtitle:"VS Local AI"}
 };
 function currentAiMenuMode(){
   if(appState.mode!=="AI")return "player";
-  return aiConfig.provider;
+  return "local";
 }
 function renderAiMenu(){
   const mode=currentAiMenuMode(),ui=MODE_UI[mode]||MODE_UI.player;
   aiMenuIcon.textContent=ui.icon;aiMenuText.textContent=ui.label;modeLogo.textContent=ui.icon;
-  subtitle.textContent=ui.subtitle;if(aiRoleBadge)aiRoleBadge.textContent=`You: ${getHumanPlayer()||"—"} · AI: ${getAiPlayer()||"—"} · Starter: ${appState.starter}`;
+  subtitle.textContent=ui.subtitle;
   aiDialogItems.forEach(btn=>btn.classList.toggle("active",btn.dataset.ai===mode));
-  aiDialogExternal.hidden=mode==="player"||mode==="local";
-  if(mode!=="player"&&mode!=="local"){
-    const info=PROVIDERS[mode];
-    dialogProviderTitle.textContent=info?.name||"External AI";
-    dialogAiModel.value=aiConfig.model||info?.defaultModel||"";
-    dialogAiApiKey.value=aiConfig.apiKey||"";
-    dialogAiStatus.textContent=`You: ${getHumanPlayer()||"—"} · AI: ${getAiPlayer()||"—"} · `+(aiConfig.apiKey?"API key entered (memory only).":"No API key entered.");
-  }
 }
 function chooseAiFromMenu(mode){
-  if(mode==="player"){setMode("PVP");}
-  else {
-    aiConfig.provider=mode;
-    aiConfig.model=PROVIDERS[mode]?.defaultModel||"";
-    aiModeSelect.value=mode;
-    providerChanged();
-    setMode("AI");
-  }
+  setMode(mode==="local"?"AI":"PVP");
   renderAiMenu();
 }
 function renderMode(){renderAiMenu()}
@@ -461,105 +397,18 @@ function localBestMove(b){
   return choice;
 }
 
-/* ---------------- Three external AI providers ---------------- */
-const PROVIDERS={
-  openai:{
-    name:"OpenAI",
-    defaultModel:"gpt-5-mini",
-    url:"https://api.openai.com/v1/responses"
-  },
-  gemini:{
-    name:"Google Gemini",
-    defaultModel:"gemini-2.5-flash",
-    url:"https://generativelanguage.googleapis.com/v1beta/models"
-  },
-  anthropic:{
-    name:"Anthropic Claude",
-    defaultModel:"claude-3-5-haiku-latest",
-    url:"https://api.anthropic.com/v1/messages"
-  }
-};
-
-function syncAiChooser(){renderAiMenu();}
-function selectAiProvider(provider){
-  if(provider==="player"){setMode("PVP");return}
-  aiConfig.provider=provider;aiConfig.model=PROVIDERS[provider]?.defaultModel||"";
-  aiModeSelect.value=provider;providerChanged();setMode("AI");renderAiMenu();
-}
-function providerChanged(){
-  const p=aiModeSelect.value;
-  aiConfig.provider=p;
-  if(p==="local"){
-    externalAiSettings.hidden=true;setAiStatus("Local Minimax requires no API key.");syncAiChooser();return
-  }
-  externalAiSettings.hidden=false;
-  const info=PROVIDERS[p];
-  providerTitle.textContent=info.name;
-  if(!aiModel.value)aiModel.value=info.defaultModel;
-  setAiStatus(`${info.name}: enter your API key. The key stays in memory only.`)
-}
-function buildPrompt(){
-  const aiMark=getAiPlayer(),humanMark=getHumanPlayer();
-  return `You are playing Tic-Tac-Toe as ${aiMark}. The human player is ${humanMark}. Return ONLY one integer from the legal-move list.
-Board indexes are 0..8 in row-major order.
-Board: ${JSON.stringify(board)}
-Legal moves: ${JSON.stringify(getLegalMoves())}
-Choose the strongest legal move for ${aiMark}. Do not return any other text.`
-}
-function parseMove(text){
-  if(typeof text!=="string")throw new Error("AI returned no text.");
-  const m=text.match(/(?:^|[^0-9])([0-8])(?:[^0-9]|$)/);
-  if(!m)throw new Error("AI response did not contain a board index 0–8.");
-  const move=Number(m[1]);
-  if(!isLegalMove(move))throw new Error(`AI selected illegal move ${move}.`);
-  return move
-}
-async function externalMove(provider,model,key){
-  const prompt=buildPrompt();
-  if(provider==="openai"){
-    const r=await fetch(PROVIDERS.openai.url,{method:"POST",headers:{"Content-Type":"application/json","Authorization":`Bearer ${key}`},body:JSON.stringify({model,input:[{role:"user",content:[{type:"input_text",text:prompt}]}],temperature:.2,max_output_tokens:20})});
-    const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||`OpenAI HTTP ${r.status}`);
-    const text=d?.output?.flatMap(x=>x.content||[]).map(x=>x.text||"").join(" ")||"";
-    return parseMove(text)
-  }
-  if(provider==="gemini"){
-    const url=`${PROVIDERS.gemini.url}/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
-    const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{temperature:0,maxOutputTokens:20}})});
-    const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||`Gemini HTTP ${r.status}`);
-    return parseMove(d?.candidates?.[0]?.content?.parts?.map(p=>p.text||"").join(" ")||"")
-  }
-  if(provider==="anthropic"){
-    const r=await fetch(PROVIDERS.anthropic.url,{method:"POST",headers:{"Content-Type":"application/json","x-api-key":key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},body:JSON.stringify({model,max_tokens:20,temperature:0,messages:[{role:"user",content:prompt}]})});
-    const d=await r.json();if(!r.ok)throw new Error(d?.error?.message||`Anthropic HTTP ${r.status}`);
-    return parseMove(d?.content?.map(x=>x.text||"").join(" ")||"")
-  }
-  throw new Error("Unsupported AI provider.")
-}
-async function requestAiMove(){
+function requestAiMove(){
   if(over||!isAiGame()||turn!==getAiPlayer()||aiThinking)return;
   clearAiTimer();aiThinking=true;render();
-  aiTimer=setTimeout(async()=>{
+  aiTimer=setTimeout(()=>{
     try{
-      const move=aiConfig.provider==="local"?localBestMove(board.slice()):await externalMove(aiConfig.provider,aiConfig.model,aiConfig.apiKey);
+      const move=localBestMove(board.slice());
       if(!isLegalMove(move))throw new Error("AI produced an illegal move.");
       aiThinking=false;applyMove(move,getAiPlayer())
     }catch(e){
-      aiThinking=false;setStatus("AI error — your turn.","warn");setAiStatus(e.message,"error");gameNote.textContent="AI could not move. Check the provider, model, API key, and browser/network access.";render()
+      aiThinking=false;setStatus("Local AI error — your turn.","warn");gameNote.textContent=`Local AI could not move: ${e.message}`;render()
     }
-  },aiConfig.provider==="local"?220:100)
-}
-async function testAi(){
-  if(aiConfig.provider==="local"){setAiStatus("Local Minimax is ready.","success");return}
-  const key=aiApiKey.value.trim(),model=aiModel.value.trim()||PROVIDERS[aiConfig.provider].defaultModel;
-  if(!key){setAiStatus("Enter an API key first.","error");return}
-  try{
-    setAiStatus(`Testing ${PROVIDERS[aiConfig.provider].name}…`);
-    const oldBoard=board.slice(),oldTurn=turn;
-    const legal=getLegalMoves(); if(!legal.length){setAiStatus("Finish/reset the board before testing.","error");return}
-    const move=await externalMove(aiConfig.provider,model,key);
-    board.splice(0,9,...oldBoard);turn=oldTurn;
-    setAiStatus(`Connection OK. Provider returned legal move ${move}.`,"success")
-  }catch(e){setAiStatus(e.message,"error")}
+  },220)
 }
 function playTone(type){
   if(!appState.settings.sound)return;
@@ -581,11 +430,7 @@ resetBtn.addEventListener("click",()=>{clearPending();clearAiTimer();appState.sc
 newRoundBtn.addEventListener("click",()=>{commitRoundResult();advanceStarter();startRound()});
 settingsBtn.addEventListener("click",()=>openDlg(settingsDlg));rulesBtn.addEventListener("click",()=>openDlg(rulesDlg));
 aiMenuBtn.addEventListener("click",()=>openDlg(aiDlg));
-aiDialogItems.forEach(b=>b.addEventListener("click",()=>{chooseAiFromMenu(b.dataset.ai);renderAiMenu();}));
-dialogAiModel.addEventListener("input",()=>{aiConfig.model=dialogAiModel.value.trim();aiModel.value=aiConfig.model});
-dialogAiApiKey.addEventListener("input",()=>{aiConfig.apiKey=dialogAiApiKey.value;aiApiKey.value=aiConfig.apiKey;dialogAiStatus.textContent=aiConfig.apiKey?"API key entered (memory only).":"No API key entered."});
-dialogClearAiBtn.addEventListener("click",()=>{aiConfig.apiKey="";aiApiKey.value="";dialogAiApiKey.value="";setAiStatus("API key cleared.");dialogAiStatus.textContent="API key cleared."});
-dialogTestAiBtn.addEventListener("click",async()=>{await testAi();dialogAiStatus.textContent=aiStatus.textContent;dialogAiStatus.className=aiStatus.className;});
+aiDialogItems.forEach(b=>b.addEventListener("click",()=>chooseAiFromMenu(b.dataset.ai)));
 themeBtns.forEach(b=>b.addEventListener("click",()=>setTheme(b.dataset.theme)));
 animToggle.addEventListener("change",()=>{appState.settings.animations=animToggle.checked;saveState();renderSettings()});
 soundToggle.addEventListener("change",()=>{appState.settings.sound=soundToggle.checked;saveState();renderSettings()});
@@ -593,15 +438,10 @@ autoResetToggle.addEventListener("change",()=>{clearPending();appState.settings.
 autoResetDelay.addEventListener("change",()=>{appState.settings.autoResetDelay=Number(autoResetDelay.value);saveState()});
 altStarterToggle.addEventListener("change",()=>{appState.settings.starterAlternates=altStarterToggle.checked;saveState()});
 bgAnimToggle.addEventListener("change",()=>{appState.settings.bgAnim=bgAnimToggle.checked;saveState();renderSettings()});
-aiModeSelect.addEventListener("change",()=>{clearAiTimer();aiConfig.apiKey=aiApiKey.value.trim();aiConfig.model=aiModel.value.trim();providerChanged();if(isAiGame()&&turn===getAiPlayer())requestAiMove()});
-aiModel.addEventListener("input",()=>aiConfig.model=aiModel.value.trim());
-aiApiKey.addEventListener("input",()=>{aiConfig.apiKey=aiApiKey.value;setAiStatus(aiConfig.apiKey?"API key entered (memory only).":"No API key entered.")});
-clearAiBtn.addEventListener("click",()=>{aiConfig.apiKey="";aiApiKey.value="";setAiStatus("API key cleared.")});
-testAiBtn.addEventListener("click",testAi);
 
 
 /* boot */
-setTheme(appState.theme);renderSettings();renderMode();renderScore();providerChanged();renderAiMenu();startRound();
+setTheme(appState.theme);renderSettings();renderMode();renderScore();renderAiMenu();startRound();
 })();
 </script>
 </body>
