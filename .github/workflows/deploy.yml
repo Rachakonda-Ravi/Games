@@ -1,8 +1,8 @@
-name: 🚀 Deploy to GitHub Pages
+name: Deploy to GitHub Pages
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -10,45 +10,73 @@ permissions:
   pages: write
   id-token: write
 
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
 jobs:
-  deploy:
+  validate-and-deploy:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-    - name: 📥 Checkout
-      uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-    # Skip Node for pure static (no package.json)
-    - name: 🛠️ Setup Node.js
-      if: hashFiles('**/package.json') != ''
-      uses: actions/setup-node@v4
-      with:
-        node-version: '20'
-        cache: 'npm'
+      - name: Validate local page assets
+        shell: python
+        run: |
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import unquote, urlsplit
+          import sys
 
-    - name: 🔧 Install & Build
-      if: hashFiles('**/package.json') != ''
-      run: |
-        npm ci
-        npm run build --if-present || echo "No build"
+          root = Path.cwd()
+          failures = []
 
-    - name: 📂 Setup Pages
-      uses: actions/configure-pages@v5
+          class AssetParser(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.assets = []
 
-    - name: 📋 Debug files
-      run: |
-        echo "Root:"
-        ls -la
-        echo "HTML/JS/CSS:"
-        find . \( -name "*.html" -o -name "*.js" -o -name "*.css" \) | head -10
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  for key in ("src", "href"):
+                      value = attrs.get(key)
+                      if not value:
+                          continue
+                      parsed = urlsplit(value)
+                      if parsed.scheme or parsed.netloc or value.startswith(("#", "data:")):
+                          continue
+                      if tag == "a" and key == "href":
+                          continue
+                      self.assets.append(unquote(parsed.path))
 
-    - name: 📱 Upload Artifact
-      uses: actions/upload-pages-artifact@v3
-      with:
-        path: .
+          for html in root.rglob("*.html"):
+              if ".git" in html.parts:
+                  continue
+              parser = AssetParser()
+              parser.feed(html.read_text(encoding="utf-8"))
+              for asset in parser.assets:
+                  target = (html.parent / asset).resolve()
+                  if not target.is_relative_to(root) or not target.exists():
+                      failures.append(f"{html.relative_to(root)} -> {asset}")
 
-    - name: 🚀 Deploy
-      id: deployment
-      uses: actions/deploy-pages@v4
+          if failures:
+              print("Missing or out-of-tree local assets:")
+              print("\n".join(failures))
+              sys.exit(1)
+          print("All local HTML assets exist.")
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

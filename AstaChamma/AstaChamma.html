@@ -13,8 +13,8 @@
          STYLES
          ======================================================== -->
 
-    <link rel="stylesheet" href="style/board.css">
-    <link rel="stylesheet" href="style/ui.css">
+    <link rel="stylesheet" href="frontend/board.css">
+    <link rel="stylesheet" href="frontend/ui.css">
 
     <style>
         /* =====================================================
@@ -1261,7 +1261,7 @@
         <h2>AstaChamma</h2>
 
         <p>
-            Four players. Four pieces each.
+            Two to four players. Four pieces each.
             Cast the gavva, choose your move,
             capture your opponents and guide
             all four pieces into the Core.
@@ -1349,11 +1349,11 @@
          UI
      ============================================================ -->
 
-<script src="app/state.js"></script>
-<script src="engine/coins.js"></script>
-<script src="engine/gameplay.js"></script>
-<script src="engine/rules.js"></script>
-<script src="app/core.js"></script>
+<script src="backend/state.js"></script>
+<script src="backend/coins.js"></script>
+<script src="backend/gameplay.js"></script>
+<script src="backend/rules.js"></script>
+<script src="backend/core.js"></script>
 
 
 <!-- ============================================================
@@ -1374,6 +1374,8 @@ const UI = {
 
     selectedChunk: null,
 
+    selectedRollIndex: null,
+
     lastRoll: null,
 
     lastCoins: [],
@@ -1383,6 +1385,16 @@ const UI = {
     gameStarted: false
 
 };
+
+let SESSION_SETUP = null;
+try {
+    SESSION_SETUP = JSON.parse(sessionStorage.getItem("astaChammaSetup") || "null");
+} catch (error) {
+    console.warn("Could not read game setup:", error);
+}
+if (SESSION_SETUP && Number.isInteger(SESSION_SETUP.gamePlayerCount)) {
+    UI.selectedPlayerCount = Math.min(4, Math.max(2, SESSION_SETUP.gamePlayerCount));
+}
 
 
 /* ============================================================
@@ -1653,16 +1665,8 @@ const PLAYER_COLORS = {
 
 function getParticipatingPlayers() {
 
-    /*
-     * The current state object contains four players.
-     *
-     * Until the engine exposes an explicit player-count
-     * mutation, the UI keeps the standard four-player state.
-     *
-     * The selection UI is retained for future integration.
-     */
-
-    return State.PLAYERS;
+    const activePlayers = State.getGameState().activePlayers;
+    return Array.isArray(activePlayers) ? activePlayers : State.PLAYERS;
 
 }
 
@@ -1850,7 +1854,7 @@ function renderPieces() {
     const state =
         State.getGameState();
 
-    State.PLAYERS.forEach(
+    getParticipatingPlayers().forEach(
         color => {
 
             const player =
@@ -1994,15 +1998,10 @@ function highlightMovablePieces() {
         Array.isArray(actions)
     ) {
 
-        actions.forEach(
-            action => {
-
-                const pieceId =
-                    action.pieceId;
-
-                if (!pieceId) {
-                    return;
-                }
+        actions.forEach(actionGroup => {
+            (actionGroup.pieces || []).forEach(action => {
+                const pieceId = action.pieceId;
+                if (!pieceId) return;
 
                 const element =
                     document.querySelector(
@@ -2017,8 +2016,8 @@ function highlightMovablePieces() {
 
                 }
 
-            }
-        );
+            });
+        });
 
     }
 
@@ -2157,11 +2156,34 @@ function selectPiece(
 
     try {
 
-        const result =
-            Core.selectPiece(
-                playerColor,
-                pieceId
-            );
+        const player = state.players[playerColor];
+        const piece = player?.pieces.find(candidate => candidate.id === pieceId);
+        if (!piece) return;
+
+        if (piece.status === State.PIECE_STATUS.NEVER_ACTIVATED) {
+            const result = Core.initialEntry([pieceId], UI.selectedRollIndex);
+            if (!result.success) {
+                setStatus(result.reason, "warning");
+                return;
+            }
+            render();
+            handlePostAction();
+            handleSpecialActions();
+            return;
+        }
+
+        if (piece.status === State.PIECE_STATUS.INACTIVE) {
+            const result = Core.comeback(pieceId, UI.selectedRollIndex);
+            if (!result.success) {
+                setStatus(result.reason, "warning");
+                return;
+            }
+            render();
+            handlePostAction();
+            return;
+        }
+
+        const result = Core.selectPiece(pieceId);
 
         if (
             result === false
@@ -2273,12 +2295,7 @@ function attemptMoveTo(
 
     try {
 
-        const result =
-            Core.movePiece(
-                state.currentPlayer,
-                state.selectedPieceId,
-                position
-            );
+        const result = Core.movePiece(state.selectedPieceId, UI.selectedRollIndex);
 
         if (
             result === false
@@ -2357,7 +2374,7 @@ function handleRoll() {
         const result =
             Core.rollGavva();
 
-        if (!result) {
+        if (!result || !result.success) {
 
             setStatus(
                 "The gavva could not be cast.",
@@ -2366,6 +2383,15 @@ function handleRoll() {
 
             return;
 
+        }
+
+        if (!result.success) {
+            setStatus(result.reason || "The gavva could not be cast.", result.cancelled ? "warning" : "error");
+            if (result.cancelled) {
+                renderGavva([], null);
+                handlePostAction();
+            }
+            return;
         }
 
         UI.lastRoll =
@@ -2509,14 +2535,12 @@ function handleRollOptions() {
     UI.selectedChunk =
         null;
 
-    if (
-        state.lastRoll === 8
-    ) {
-
-        splitButton.classList.add(
-            "visible"
-        );
-
+    const turn = Core.getTurnState();
+    const rollRecords = turn.rolls || [];
+    const latestIndex = rollRecords.length - 1;
+    if (latestIndex >= 0 && rollRecords[latestIndex].value === 8 && !rollRecords[latestIndex].used) {
+        UI.selectedRollIndex = latestIndex;
+        splitButton.classList.add("visible");
     }
 
     /*
@@ -2529,13 +2553,9 @@ function handleRollOptions() {
         "function"
     ) {
 
-        const chunks =
-            state.splitMoves?.length
-                ? state.splitMoves
-                : [state.lastRoll];
-
-        chunks.forEach(
-            (chunk, index) => {
+        rollRecords.forEach((roll, index) => {
+            if (roll.used) return;
+            const chunk = roll.value;
 
                 if (
                     !Number.isFinite(chunk)
@@ -2556,19 +2576,15 @@ function handleRollOptions() {
                 button.className =
                     "chunk-button";
 
-                button.textContent =
-                    `Use ${chunk}`;
+                button.textContent = `Use roll ${index + 1}: ${chunk}`;
 
-                button.dataset.chunk =
-                    chunk;
+                button.dataset.chunk = index;
 
                 button.addEventListener(
                     "click",
                     () => {
 
-                        selectRollChunk(
-                            chunk
-                        );
+                        selectRollChunk(index);
 
                     }
                 );
@@ -2577,8 +2593,7 @@ function handleRollOptions() {
                     button
                 );
 
-            }
-        );
+        });
 
         if (
             chunkArea.children.length > 0
@@ -2603,15 +2618,13 @@ function handleRollOptions() {
    ============================================================ */
 
 function selectRollChunk(
-    chunk
+    rollIndex
 ) {
 
     try {
 
         const result =
-            Core.selectRoll(
-                chunk
-            );
+            Core.selectRoll(rollIndex);
 
         if (
             result === false
@@ -2626,8 +2639,8 @@ function selectRollChunk(
 
         }
 
-        UI.selectedChunk =
-            chunk;
+        UI.selectedRollIndex = rollIndex;
+        UI.selectedChunk = Core.getTurnState().rolls[rollIndex].value;
 
         document
             .querySelectorAll(
@@ -2640,14 +2653,14 @@ function selectRollChunk(
                         "selected",
                         Number(
                             button.dataset.chunk
-                        ) === chunk
+                        ) === rollIndex
                     );
 
                 }
             );
 
         setStatus(
-            `Roll ${chunk} selected. Choose a piece.`,
+            `Roll ${UI.selectedChunk} selected. Choose a piece.`,
             "success"
         );
 
@@ -2696,12 +2709,9 @@ function handleSplit() {
 
     try {
 
-        const result =
-            Core.splitEight();
+        const result = Core.splitEight(UI.selectedRollIndex);
 
-        if (
-            result === false
-        ) {
+        if (!result || !result.success) {
 
             setStatus(
                 "This 8 cannot be split right now.",
@@ -2932,7 +2942,11 @@ function startGame() {
 
     try {
 
-        Core.startGame();
+        const result = Core.startGame(UI.selectedPlayerCount);
+        if (!result.success) {
+            setStatus(result.reason || "Unable to start the game.", "error");
+            return;
+        }
 
         UI.gameStarted =
             true;
@@ -2960,7 +2974,7 @@ function startGame() {
         );
 
         setStatus(
-            "Game started. Red begins.",
+            `Game started. ${PLAYER_COLORS[State.getGameState().currentPlayer].name} begins.`,
             "success"
         );
 
@@ -2991,7 +3005,7 @@ function newGame() {
 
     try {
 
-        State.resetGameState();
+        Core.newGame(UI.selectedPlayerCount);
 
         UI.gameStarted =
             false;
@@ -3004,6 +3018,8 @@ function newGame() {
 
         UI.selectedChunk =
             null;
+
+    UI.selectedRollIndex = null;
 
         resultOverlay.classList.remove(
             "visible"
@@ -3050,17 +3066,12 @@ function showResult() {
     const state =
         State.getGameState();
 
-    winnerMessage.innerHTML =
-        `
-        <p>
-            All four pieces have reached the Core.
-        </p>
-        `;
+    winnerMessage.textContent = `${PLAYER_COLORS[state.placementOrder?.[0] || state.currentPlayer].name} won. Final standings:`;
 
     rankingElement.innerHTML = "";
 
     const ranked =
-        [...State.PLAYERS]
+        [...getParticipatingPlayers()]
             .sort(
                 (a, b) => {
 
@@ -3155,6 +3166,11 @@ document
                         Number(
                             button.dataset.count
                         );
+
+                    if (UI.gameStarted) {
+                        Core.newGame(UI.selectedPlayerCount);
+                        render();
+                    }
 
                 }
             );
@@ -3441,6 +3457,17 @@ function initializeUI() {
     render();
 
     validateEngine();
+
+    if (SESSION_SETUP) {
+        const countButton = document.querySelector(`#player-count button[data-count="${UI.selectedPlayerCount}"]`);
+        if (countButton) {
+            document.querySelectorAll("#player-count button").forEach(button => button.classList.toggle("selected", button === countButton));
+        }
+        startGame();
+        setStatus("Setup loaded. AI seat automation is not connected yet.", "warning");
+        sessionStorage.removeItem("astaChammaSetup");
+        return;
+    }
 
     startOverlay.classList.remove(
         "hidden"

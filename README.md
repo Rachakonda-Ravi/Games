@@ -1,209 +1,50 @@
-# 🎮 Games
+# Games
 
-A collection of browser-based digital tabletop and classic games built using **HTML, CSS, and JavaScript**.
+A collection of browser based tabletop and classic games built with HTML, CSS, and JavaScript. The games run in a modern browser without installation.
 
-The project is designed to be lightweight, responsive, and playable directly from a web browser without requiring installation.
+## Games
 
----
+- **AstaChamma** — traditional Indian board game with gavva rolls, safe squares, captures, Knights, and Kings.
+- **Snakes & Ladders** — classic 100 square board with local multiplayer and computer play.
+- **Tambola** — Housie number caller with number history, voice announcements, themes, sound effects, and saved preferences.
+- **Tic-Tac-Toe** — local two player and Minimax AI modes, with optional external AI providers.
 
-## 🕹️ Games
+## Run locally
 
-### ♟️ AstaChamma
-A digital implementation of the traditional Indian board game AstaChamma.
+Open `index.html` in a browser, or serve this folder with any static file server. The home page links to each game. GitHub Pages hosts the public version at [rachakonda-ravi.github.io/Games](https://rachakonda-ravi.github.io/Games).
 
-**Features:**
-- Multiple players
-- Custom game board
-- Dice/coin-based movement system
-- Safe zones
-- Piece movement and elimination
-- King and Knight pieces
-- Animated gameplay
-- Multiple visual themes
-
----
-
-### 🐍 Snake & Ladder
-A digital version of the classic Snake & Ladder board game.
-
-**Features:**
-- Classic 100-square board
-- Snakes and ladders
-- Player movement animation
-- Computer player
-- Multiple players
-- Dice-based movement
-- Win detection
-- Animated board elements
-
----
-
-### 🎟️ Tambola
-A browser-based Tambola/Housie number caller.
-
-**Features:**
-- Numbers 1–90
-- Random number drawing
-- Number history
-- Recent numbers
-- Voice announcements
-- Multiple themes
-- Sound effects
-- Game statistics
-- Persistent preferences
-
----
-
-### ❌⭕ Tic-Tac-Toe
-A modern Tic-Tac-Toe game with local AI.
-
-**Features:**
-- Player vs Player
-- Player vs AI
-- Perfect-play Minimax AI
-- Score tracking
-- Draw detection
-- Winning-line highlighting
-- Themes
-- Sound effects
-- Animations
-- Configurable game settings
-
-
-
----
-
-## 🌐 Playing the Games
-
-The games are standalone web applications and can be played directly in a modern browser.
-
-### Launch
-
-Open:
-
-```text
-index.html
-```
-
-Or visit
-
-[Games](https://rachakonda-ravi.github.io/Games)
-
-The main page provides access to the available games.
-
----
-
-## 🛠️ Technologies
-
-The project currently uses:
-
-- **HTML5**
-- **CSS3**
-- **JavaScript**
-- **Canvas API**
-- **Web Speech API**
-- **Web Audio API**
-- **Local Storage**
-
-*No frontend framework is required.*
-
----
-
-## 📁 Project Structure
+## Project layout
 
 ```text
 Games/
-│
-├── .gitignore
-│
-├── .github/
-│   └── workflows/
-│       └── deploy.yml
-│
+├── .github/workflows/deploy.yml
+├── AstaChamma.html                 # Current home page entry
+├── AstaChamma/
+│   ├── AstaChamma.html             # Modular UI (integration in progress)
+│   ├── backend/                    # Browser-side game modules
+│   └── frontend/                   # Board and UI styles
 ├── img/
-│   ├── fireHallows.png
-│   ├── iceHallows.png
-│   └── img.txt
-│
-├── AstaChamma.html
 ├── index.html
-├── README.md
 ├── S&L.html
 ├── Tambola.html
-└── TicTacToe.html
+├── TicTacToe.html
+└── README.md
 ```
 
-*Only the files listed above are intended to be part of the repository.*
+The root `AstaChamma.html` remains the version linked from the home page. The nested modular page is not yet wired to the checked-in module paths; see `PROJECT_HANDOFF.md` for integration notes.
 
----
+## Deployment
 
-## 🚀 Deployment
+The GitHub Actions workflow publishes the static files to GitHub Pages when changes are pushed to `main`.
 
-The project is designed to work with GitHub Pages.
-Because the games are client-side applications, no server is required for the standard game modes.
+## Tic-Tac-Toe external AI
 
----
+The local Minimax opponent works without an API key. Optional external providers require a user supplied key. The key is held in page memory and is not written to local storage. Requests go directly from the browser to the selected provider, so use a key intended for browser-side use and review that provider's key restrictions.
 
-## 🤖 Tic-Tac-Toe AI
+## License
 
-Tic-Tac-Toe currently includes a local Minimax AI.
-The planned True AI mode will allow a player to provide their own API key and use an external AI service as the opponent.
+No standard open source license is currently included. Ask the repository owner before reusing or redistributing the games.
 
-- The API key will not be included in the repository.
-- For security reasons, API keys should never be hard-coded into the source code or committed to Git.
+## Author
 
----
-
-## 🎨 Design
-
-The games use custom interfaces with:
-
-- Responsive layouts
-- Dark/light visual themes
-- Animations
-- Game-specific visual styles
-- Interactive controls
-- Accessibility-oriented HTML elements where applicable
-
----
-
-## 📌 Project Goals
-
-The project aims to:
-
-- Build fun browser-based games.
-- Experiment with game logic and AI.
-- Improve frontend development skills.
-- Experiment with animations and interactive UI.
-- Gradually improve code architecture and maintainability.
-- Add more advanced AI functionality where appropriate.
-
----
-
-## 🔮 Future Improvements
-
-Planned improvements include:
-
-- 🤖 True AI mode for Tic-Tac-Toe
-- ⚙️ Improved AI configuration
-- 📱 Better mobile optimization
-- 🏗️ Improved game-state architecture
-- 🛠️ Shared utilities between games
-- ♿ Improved accessibility
-- ⚡ Performance optimization
-- 🎮 Additional games
-- 🎨 More themes and visual effects
-
----
-
-## 📜 License
-
-This project is currently provided as a personal project.
-See the repository for the latest source code and project status.
-
----
-
-## 👨‍💻 Author
-
-**Rachakonda Ravi**  
-GitHub: [Rachakonda-Ravi](https://github.com/Rachakonda-Ravi)
+Rachakonda Ravi — [GitHub](https://github.com/Rachakonda-Ravi)
