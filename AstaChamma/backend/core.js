@@ -754,13 +754,7 @@
         }
 
 
-        /*
-         * Teen Tigada:
-         *
-         * 8,8,8,3
-         *
-         * cancels the whole turn.
-         */
+        /* Three consecutive 8s followed by any non-8 cancel the turn. */
         if (
             turnState.rolls.length >= 4
         ) {
@@ -772,14 +766,13 @@
 
 
             if (
-                lastFour[0].value === 8 &&
-                lastFour[1].value === 8 &&
-                lastFour[2].value === 8 &&
-                lastFour[3].value === 3
+                Rules.isTeenTigada(
+                    lastFour.map(roll => roll.value)
+                )
             ) {
 
                 return cancelTurn(
-                    "Teen Tigada: 8,8,8,3."
+                    "Teen Tigada: three 8s followed by a non-8."
                 );
 
             }
@@ -790,8 +783,7 @@
         /*
          * An 8 grants an additional roll.
          *
-         * The roll itself remains a chunk that can later be
-         * assigned as 8 or split into 4+4.
+         * The roll remains one indivisible movement chunk.
          */
         if (
             roll === 8
@@ -3904,13 +3896,9 @@
             ];
 
 
-        /*
-         * Game finishes after three players are placed.
-         *
-         * The fourth remaining player is automatically last.
-         */
+        /* Finish after all but one active player are placed; the last is placed automatically. */
         if (
-            placementOrder.length >= 3
+            placementOrder.length >= activePlayers.length - 1
         ) {
 
             const remainingPlayer =

@@ -359,11 +359,8 @@ function canPieceUseRoll(
    8. SPLITTING
    ============================================================
 
-   ONLY 8 can split.
-
-       8 → 4 + 4
-
-   No other roll can split.
+   Every gavva roll remains indivisible. Movement is assigned
+   in full roll-sized chunks, so this feature is disabled.
 
    ============================================================ */
 
@@ -1359,7 +1356,7 @@ function isValidTurnTotal(
    26. THREE-EIGHTS CANCELLATION
    ============================================================
 
-   8 + 8 + 8 + 3
+   Three consecutive 8s followed by any non-8
 
    cancels the entire turn.
 
@@ -1399,7 +1396,7 @@ function isTeenTigada(
         lastFour[0] === 8 &&
         lastFour[1] === 8 &&
         lastFour[2] === 8 &&
-        lastFour[3] === 3
+        lastFour[3] !== 8
     );
 
 }
@@ -1544,7 +1541,24 @@ function canFullyAssignScore(
 
 
 /* ============================================================
-   29. PUBLIC API
+   29. PLAYER VICTORY
+   ============================================================ */
+
+function hasPlayerWon(player) {
+    return Boolean(
+        player &&
+        Array.isArray(player.pieces) &&
+        player.pieces.length === 4 &&
+        player.pieces.every(piece =>
+            isActive(piece) &&
+            piece.position === RULES_CORE_POSITION
+        )
+    );
+}
+
+
+/* ============================================================
+   30. PUBLIC API
    ============================================================ */
 
 window.AstaChammaRules = Object.freeze({
@@ -1622,6 +1636,7 @@ window.AstaChammaRules = Object.freeze({
     canCapture,
 
     /* Turn rules */
+    hasPlayerWon,
     isValidTurnTotal,
     isTeenTigada,
     canFullyAssignScore
