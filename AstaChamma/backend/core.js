@@ -1071,6 +1071,10 @@
             pieceId;
 
 
+        getState().selectedPieceId =
+            pieceId;
+
+
         return {
 
             success: true,
