@@ -10,14 +10,14 @@ A small collection of browser games built with HTML, CSS, and vanilla JavaScript
 
 | Game | Open from the home page | What it includes |
 | --- | --- | --- |
-| AstaChamma | **Asta-Chamma** | Gavva rolls, Knights and a King, player setup for 1–4 seats, person or local AI seats, and a central Core. |
+| AstaChamma | **Asta-Chamma** | Gavva rolls, Knights and a King, 2–4 player setup with supported human/local AI combinations, display customization, and a central Core. |
 | Snakes & Ladders | **Snakes & Ladders** | 1–100 board, local multiplayer or a computer opponent, configurable randomized snakes and ladders, themes, sound settings, and exact-100 victory. |
 | Tambola (Bingo) | **Tambola (Bingo)** | A 1–90 number caller with no-repeat draws, called-number history, voice announcements, sound effects, themes, and saved game/preferences. It is a caller; players use their own tickets. |
 | Tic-Tac-Toe | **TicTacToe** | Two-player local play or an offline Minimax opponent, score and round tracking, themes, sound, animations, and round settings. |
 
 ### AstaChamma
 
-The home page links to the root `AstaChamma.html` setup. Choose 1–4 player seats and assign each seat to a person or local AI; one-player setup creates a local-AI opponent. Setup is passed to the game page in session storage.
+The root `AstaChamma.html` is the setup and rules page. Choose 2–4 players and one of the supported modes: 2 players (H-H or H-A), 3 players (H-H-H, H-H-A, or H-A-A), and 4 players (H-H-H-H, H-H-H-A, H-H-A-A, or H-A-A-A). `H` means human; `A` means the built-in local AI. The setup also lets players choose Ember, Ivory, or Jade styling, piece size, and board animation preference. These choices are passed through session storage to `AstaChamma/AstaChamma.html`, which is the gameplay screen; starting a new game returns to setup.
 
 The game implementation is being integrated from a modular browser engine. Its code covers the 24-space outer route, center Core, three Knights and one King per player, gavva rolls, safe positions, type-matched captures, bonus rolls, Core entry, and turn movement assignment. The agreed rules also include an 8-triggered extra roll, 32-point turn limit, Teen Tigada cancellation, indivisible rolls, the no-waste rule, even-roll King movement, and a capture requirement before Core entry. These rules still need broader browser play-throughs and edge-case regression checks before the game should be described as fully verified.
 

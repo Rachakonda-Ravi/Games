@@ -809,97 +809,6 @@
         }
 
         /* =====================================================
-           START OVERLAY
-           ===================================================== */
-
-        .start-overlay {
-            position: fixed;
-            inset: 0;
-            z-index: 1000;
-
-            display: flex;
-            align-items: center;
-            justify-content: center;
-
-            padding: 20px;
-
-            background:
-                radial-gradient(
-                    circle at center,
-                    rgba(77,43,15,0.22),
-                    rgba(0,0,0,0.86)
-                );
-
-            backdrop-filter: blur(5px);
-        }
-
-        .start-overlay.hidden {
-            display: none;
-        }
-
-        .start-card {
-            width: min(500px, 100%);
-            padding: 30px;
-
-            border: 1px solid rgba(242,198,109,0.38);
-            border-radius: 22px;
-
-            text-align: center;
-
-            background:
-                linear-gradient(
-                    145deg,
-                    #29190e,
-                    #0f0c09
-                );
-
-            box-shadow:
-                0 30px 90px rgba(0,0,0,0.7);
-        }
-
-        .start-card h2 {
-            margin: 0;
-
-            font-family: "Cinzel", serif;
-            font-size: clamp(1.8rem, 6vw, 3rem);
-            color: #f2c66d;
-        }
-
-        .start-card p {
-            margin: 10px auto 24px;
-            max-width: 390px;
-
-            color: rgba(246,234,210,0.68);
-            line-height: 1.65;
-            font-size: 0.84rem;
-        }
-
-        .player-count {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-
-        .player-count button {
-            min-width: 52px;
-            padding: 9px;
-
-            border-radius: 9px;
-            border: 1px solid rgba(242,198,109,0.25);
-
-            background: rgba(242,198,109,0.05);
-            color: #e9cb8d;
-
-            cursor: pointer;
-        }
-
-        .player-count button.selected {
-            background: rgba(242,198,109,0.18);
-            border-color: rgba(242,198,109,0.65);
-        }
-
-        /* =====================================================
            WINNER MODAL
            ===================================================== */
 
@@ -1051,6 +960,16 @@
                 height: 29px;
             }
         }
+
+        html[data-theme="ivory"] body { background: radial-gradient(circle at 50% 12%, #d6c39d, transparent 34%), linear-gradient(145deg, #f2ead8, #e7dcc5); color: #30291d; }
+        html[data-theme="ivory"] .game-header, html[data-theme="ivory"] .panel { background: linear-gradient(145deg, #fffaf0, #eee4d1); border-color: #8f6b354d; color: #30291d; }
+        html[data-theme="ivory"] .brand p, html[data-theme="ivory"] .panel-title, html[data-theme="ivory"] .panel-body { color: #514838; }
+        html[data-theme="jade"] body { background: radial-gradient(circle at 50% 12%, #235648, transparent 34%), linear-gradient(145deg, #0c1714, #132821); }
+        html[data-theme="jade"] .game-header, html[data-theme="jade"] .panel { border-color: #70b89455; background: linear-gradient(145deg, #19372d, #101f1a); }
+        html[data-theme="jade"] .brand h1 { color: #aee4c5; }
+        html[data-piece-size="compact"] .board-grid .piece { width: 50%; }
+        html[data-piece-size="large"] .board-grid .piece { width: 72%; }
+        html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     </style>
 </head>
 
@@ -1252,54 +1171,6 @@
 
 
 <!-- ============================================================
-     START OVERLAY
-     ============================================================ -->
-
-<div
-    id="start-overlay"
-    class="start-overlay"
->
-
-    <div class="start-card">
-
-        <h2>AstaChamma</h2>
-
-        <p>
-            Two to four players. Four pieces each.
-            Cast the gavva, choose your move,
-            capture your opponents and guide
-            all four pieces into the Core.
-        </p>
-
-        <div
-            id="player-count"
-            class="player-count"
-        >
-            <button type="button" data-count="2">2 Players</button>
-            <button type="button" data-count="3">3 Players</button>
-            <button
-                type="button"
-                data-count="4"
-                class="selected"
-            >
-                4 Players
-            </button>
-        </div>
-
-        <button
-            id="start-game-button"
-            class="game-button primary"
-            type="button"
-        >
-            Start Game
-        </button>
-
-    </div>
-
-</div>
-
-
-<!-- ============================================================
      RESULT OVERLAY
      ============================================================ -->
 
@@ -1397,17 +1268,23 @@ const UI = {
 };
 
 let START_FROM_SETUP = false;
+let GAME_PREFERENCES = { theme: "ember", pieceSize: "standard", animations: true };
 try {
     const sessionSetup = JSON.parse(sessionStorage.getItem("astaChammaSetup") || "null");
-    if (sessionSetup && Number.isInteger(sessionSetup.gamePlayerCount)) {
+    if (sessionSetup && Number.isInteger(sessionSetup.gamePlayerCount) && Array.isArray(sessionSetup.players)) {
         START_FROM_SETUP = true;
         UI.selectedPlayerCount = Math.min(4, Math.max(2, sessionSetup.gamePlayerCount));
         UI.seatModes = Object.fromEntries((sessionSetup.players || []).map(player => [player.color, player.mode]));
+        GAME_PREFERENCES = { ...GAME_PREFERENCES, ...(sessionSetup.prefs || {}) };
         sessionStorage.removeItem("astaChammaSetup");
     }
 } catch (error) {
     console.warn("Could not read game setup:", error);
 }
+if (!START_FROM_SETUP) window.location.replace("../AstaChamma.html");
+document.documentElement.dataset.theme = GAME_PREFERENCES.theme;
+document.documentElement.dataset.pieceSize = GAME_PREFERENCES.pieceSize;
+document.documentElement.dataset.animations = GAME_PREFERENCES.animations ? "on" : "off";
 
 
 /* ============================================================
@@ -1477,11 +1354,6 @@ const statusBox =
 const turnIndicator =
     document.getElementById(
         "turn-indicator"
-    );
-
-const startOverlay =
-    document.getElementById(
-        "start-overlay"
     );
 
 const resultOverlay =
@@ -3027,10 +2899,6 @@ function startGame() {
         UI.gameStarted =
             true;
 
-        startOverlay.classList.add(
-            "hidden"
-        );
-
         resultOverlay.classList.remove(
             "visible"
         );
@@ -3079,58 +2947,7 @@ function startGame() {
    ============================================================ */
 
 function newGame() {
-
-    try {
-
-        Core.newGame(UI.selectedPlayerCount);
-
-        UI.gameStarted =
-            false;
-
-        UI.lastRoll =
-            null;
-
-        UI.lastCoins =
-            [];
-
-        UI.selectedChunk =
-            null;
-
-    UI.selectedRollIndex = null;
-
-        resultOverlay.classList.remove(
-            "visible"
-        );
-
-        startOverlay.classList.remove(
-            "hidden"
-        );
-
-        rollResult.textContent =
-            "—";
-
-        renderGavva(
-            [],
-            null
-        );
-
-        buildBoard();
-
-        render();
-
-        setStatus(
-            "Start a new game.",
-            ""
-        );
-
-    } catch (error) {
-
-        console.error(
-            error
-        );
-
-    }
-
+    window.location.href = "../AstaChamma.html";
 }
 
 
@@ -3207,56 +3024,6 @@ function showResult() {
 
 
 /* ============================================================
-   PLAYER COUNT SELECTION
-   ============================================================ */
-
-document
-    .querySelectorAll(
-        "#player-count button"
-    )
-    .forEach(
-        button => {
-
-            button.addEventListener(
-                "click",
-                () => {
-
-                    document
-                        .querySelectorAll(
-                            "#player-count button"
-                        )
-                        .forEach(
-                            item => {
-
-                                item.classList.remove(
-                                    "selected"
-                                );
-
-                            }
-                        );
-
-                    button.classList.add(
-                        "selected"
-                    );
-
-                    UI.selectedPlayerCount =
-                        Number(
-                            button.dataset.count
-                        );
-
-                    if (UI.gameStarted) {
-                        Core.newGame(UI.selectedPlayerCount);
-                        render();
-                    }
-
-                }
-            );
-
-        }
-    );
-
-
-/* ============================================================
    BUTTON EVENTS
    ============================================================ */
 
@@ -3269,15 +3036,6 @@ splitButton.addEventListener(
     "click",
     handleSplit
 );
-
-document
-    .getElementById(
-        "start-game-button"
-    )
-    .addEventListener(
-        "click",
-        startGame
-    );
 
 document
     .getElementById(
@@ -3517,6 +3275,8 @@ function validateEngine() {
 
 function initializeUI() {
 
+    if (!START_FROM_SETUP) return;
+
     buildBoard();
 
     setupDestinationHandling();
@@ -3525,18 +3285,7 @@ function initializeUI() {
 
     validateEngine();
 
-    if (START_FROM_SETUP) {
-        const countButton = document.querySelector(`#player-count button[data-count="${UI.selectedPlayerCount}"]`);
-        if (countButton) {
-            document.querySelectorAll("#player-count button").forEach(button => button.classList.toggle("selected", button === countButton));
-        }
-        startGame();
-        return;
-    }
-
-    startOverlay.classList.remove(
-        "hidden"
-    );
+    startGame();
 
 }
 
