@@ -557,7 +557,7 @@
             advanceToNextActivePlayer();
 
 
-        resetTurnState();
+        resetCurrentTurn();
 
 
         if (
@@ -911,6 +911,36 @@
             roll =>
                 !roll.used
         );
+
+    }
+
+
+    function completeActionIfNoRollsRemain(result) {
+
+        if (remainingUnusedRolls().length > 0) {
+            return result;
+        }
+
+        const state = getState();
+
+        if (turnState.bonusRolls > 0) {
+            turnState.phase = "ROLL";
+            state.hasRolled = false;
+            state.lastRoll = null;
+            state.lastCoins = [];
+            return {
+                ...result,
+                bonusRollAvailable: true,
+                phase: turnState.phase
+            };
+        }
+
+        const end = endTurn("all-rolls-used");
+        return {
+            ...result,
+            turnEnded: true,
+            nextPlayer: end.nextPlayer
+        };
 
     }
 
@@ -1367,7 +1397,7 @@
         if (noWaste) return noWaste;
 
 
-        return {
+        return completeActionIfNoRollsRemain({
 
             success: true,
 
@@ -1387,7 +1417,7 @@
             remainingRolls:
                 remainingUnusedRolls()
 
-        };
+        });
 
     }
 
@@ -1539,7 +1569,7 @@
         if (noWaste) return noWaste;
 
 
-        return {
+        return completeActionIfNoRollsRemain({
 
             success: true,
 
@@ -1557,7 +1587,7 @@
             roll:
                 roll.value
 
-        };
+        });
 
     }
 
