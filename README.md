@@ -82,6 +82,12 @@ Most games are self-contained HTML pages. AstaChamma is the exception: its neste
 - Sound effects use browser audio capabilities. Browsers may require a user interaction before audio can start.
 - Multiplayer is local to the same device/browser session. Online rooms, invites, matchmaking, synchronization, and chat are future work, not current features.
 
+### Planned private online multiplayer
+
+The agreed design is an invite-code room. A host creates a game and shares its code; other players select Connect and enter it. Keep GitHub Pages for the frontend and evaluate Cloudflare Workers with D1 for room state and move validation. No public matchmaking, chat, or WebSockets are planned.
+
+Use a 15-second human move deadline and poll room state every 16 seconds to reduce requests. After the server deadline, a connected client can trigger the game’s existing local AI to choose a legal fallback move. The backend must validate the move and atomically reject stale or duplicate submissions. Human moves submitted after the deadline are rejected. Polling can delay updates, and fallback requires a connected client. This is a design for later implementation; online play is not available yet.
+
 ## Deployment
 
 GitHub Actions publishes the static project to GitHub Pages when code is pushed to `main`. The workflow can also be started manually from the repository’s **Actions** tab. It checks local page assets, packages the repository, and deploys the artifact. No build or dependency installation is needed.
