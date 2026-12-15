@@ -31,6 +31,7 @@
         <div class="setting-title" style="margin-top:19px">Game mode</div><div id="mode-list" class="mode-list" role="group" aria-label="Human and local AI mode"></div><div id="seat-preview" class="seats" aria-live="polite"></div>
         <div class="setup-actions"><button id="start" class="start" type="button">Start playing</button></div><div id="setup-message" class="toast" role="status" aria-live="polite"></div>
         <button class="control rules-trigger" type="button" data-open-rules>📖 Playing rules</button>
+        <button class="control rules-trigger" type="button" data-resume-position>Resume saved position</button>
       </section>
       <aside class="card settings" aria-labelledby="custom-title">
         <h2 id="custom-title">Customize</h2><p class="hint">Your display choices are saved on this device.</p>
@@ -42,6 +43,7 @@
     </div>
   </main>
   <script src="AstaChamma/frontend/rules-dialog.js" defer></script>
+  <script src="AstaChamma/frontend/position-dialog.js" defer></script>
   <script>
     "use strict";
     const colors=["Red","Blue","Green","Yellow"];
@@ -57,6 +59,18 @@
     function applyPrefs(){document.documentElement.dataset.theme=prefs.theme;document.documentElement.dataset.pieceSize=prefs.pieceSize;document.documentElement.dataset.animations=prefs.animations?"on":"off";document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===prefs.theme)));document.getElementById("piece-size").value=prefs.pieceSize;document.getElementById("motion").checked=prefs.animations}
     document.querySelectorAll("[data-theme-choice]").forEach(b=>b.addEventListener("click",()=>{prefs.theme=b.dataset.themeChoice;applyPrefs();savePrefs()}));document.getElementById("piece-size").addEventListener("change",e=>{prefs.pieceSize=e.target.value;applyPrefs();savePrefs()});document.getElementById("motion").addEventListener("change",e=>{prefs.animations=e.target.checked;applyPrefs();savePrefs()});
     document.getElementById("start").addEventListener("click",()=>{const pattern=modes[playerCount][selectedMode];const players=pattern.map((mode,index)=>({color:colors[index].toLowerCase(),mode:mode==="h"?"human":"local"}));try{sessionStorage.setItem("astaChammaSetup",JSON.stringify({playerCount,gamePlayerCount:playerCount,players,prefs}));location.href="AstaChamma/AstaChamma.html"}catch{message.textContent="This browser blocked session storage. Allow it to start the game."}});
+    document.addEventListener("asta-resume", event => {
+      const position = event.detail;
+      const players = position.players.map(({color,mode}) => ({color,mode}));
+      try {
+        sessionStorage.setItem("astaChammaSetup", JSON.stringify({
+          gamePlayerCount: players.length, players, prefs, position
+        }));
+        location.href = "AstaChamma/AstaChamma.html";
+      } catch {
+        message.textContent = "This browser blocked session storage.";
+      }
+    });
     applyPrefs();renderModes();
   </script>
 </body>

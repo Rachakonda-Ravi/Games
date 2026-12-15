@@ -25,6 +25,17 @@
 .asta-rules-body section { margin: 18px 0; }
 .asta-rules-body h3 { margin: 0 0 5px; color: #ffe3a0; font-size: 1.05rem; }
 .asta-rules-body p, .asta-rules-body ul { margin: 0; }
+.asta-rules-body textarea {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+  padding: 10px;
+  border: 1px solid #ad8957;
+  border-radius: 10px;
+  font: .9rem/1.4 monospace;
+}
+.asta-position-status { min-height: 1.5em; }
 .asta-rules-body ul { padding-left: 22px; }
 .asta-rules-body li + li { margin-top: 5px; }
 .asta-rules-footer { justify-content: flex-end; border-top: 1px solid #ffffff25; }

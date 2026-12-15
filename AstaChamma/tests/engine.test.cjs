@@ -77,3 +77,22 @@ test("cancelling a turn restores placements in a three player game", () => {
   assert.equal(core.getPlacementOrder().length, 0);
   assert.equal(core.getState().players.red.corePieces, 3);
 });
+
+test("restores the observed endgame at the start of Blue's turn", () => {
+  const { core } = createEngine();
+  core.startGame(2);
+  const position = {
+    version: 1,
+    currentPlayer: "blue",
+    players: [
+      { color: "red", captures: 0, positions: [16, 15, 14, 13] },
+      { color: "blue", captures: 1, positions: [25, 25, 25, 18] }
+    ]
+  };
+  assert.equal(core.restorePosition(position).success, true);
+  assert.equal(core.getState().currentPlayer, "blue");
+  assert.equal(core.getState().players.blue.corePieces, 3);
+  assert.equal(core.getTurnState().phase, "ROLL");
+  assert.equal(JSON.stringify(core.exportPosition()), JSON.stringify(position));
+  assert.equal(core.restorePosition({ ...position, currentPlayer: "green" }).success, false);
+});

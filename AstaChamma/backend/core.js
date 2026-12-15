@@ -442,6 +442,64 @@
 
     }
 
+    // Positions use the board's numbered cells. -1 means at base and 0 means captured.
+    function restorePosition(position) {
+        if (!position || position.version !== 1 || !Array.isArray(position.players) ||
+            position.players.length !== activePlayers.length ||
+            !activePlayers.includes(position.currentPlayer)) {
+            return { success: false, reason: "Invalid saved position." };
+        }
+        for (let i = 0; i < activePlayers.length; i++) {
+            const player = position.players[i];
+            if (!player || player.color !== activePlayers[i] ||
+                !Number.isInteger(player.captures) || player.captures < 0 ||
+                !Array.isArray(player.positions) || player.positions.length !== 4 ||
+                player.positions.some(p => !Number.isInteger(p) || p < -1 ||
+                    (p > 0 && p !== CORE && !Gameplay.getPlayerRoute(player.color).includes(p)))) {
+                return { success: false, reason: "Invalid player position." };
+            }
+        }
+        const state = getState();
+        placementOrder = [];
+        for (const saved of position.players) {
+            const player = State.getPlayer(saved.color);
+            player.captures = saved.captures;
+            player.pieces.forEach((piece, i) => {
+                const pos = saved.positions[i];
+                piece.status = pos === -1 ? STATUS.NEVER_ACTIVATED : pos === 0 ? STATUS.INACTIVE : STATUS.ACTIVE;
+                piece.position = pos <= 0 ? null : pos;
+            });
+            State.syncCorePieces(saved.color);
+            if (player.corePieces === 4) placementOrder.push(saved.color);
+        }
+        state.placementOrder = [...placementOrder];
+        state.gameOver = placementOrder.length >= activePlayers.length - 1;
+        State.setCurrentPlayer(position.currentPlayer);
+        resetCurrentTurn();
+        if (state.gameOver) {
+            const remaining = activePlayers.filter(color => !placementOrder.includes(color));
+            placementOrder.push(...remaining);
+            state.placementOrder = [...placementOrder];
+            turnState.phase = "GAME_OVER";
+        }
+        return { success: true };
+    }
+
+    function exportPosition() {
+        const state = turnStartSnapshot || getState();
+        return {
+            version: 1,
+            currentPlayer: state.currentPlayer,
+            players: activePlayers.map(color => ({
+                color,
+                captures: state.players[color].captures,
+                positions: state.players[color].pieces.map(piece =>
+                    piece.status === STATUS.NEVER_ACTIVATED ? -1 :
+                    piece.status === STATUS.INACTIVE ? 0 : piece.position)
+            }))
+        };
+    }
+
 
     /* ========================================================
        7. TURN ADVANCEMENT
@@ -4663,6 +4721,10 @@
             startGame,
 
             newGame,
+
+            restorePosition,
+
+            exportPosition,
 
             getGameStatus,
 

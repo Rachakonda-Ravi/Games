@@ -991,6 +991,7 @@
 
         <div class="header-actions">
             <button class="game-button" type="button" data-open-rules>Rules</button>
+            <button class="game-button" type="button" data-save-position>Save position</button>
             <button
                 id="new-game-button"
                 class="game-button"
@@ -1232,6 +1233,7 @@
 <script src="backend/rules.js"></script>
 <script src="backend/core.js"></script>
 <script src="frontend/rules-dialog.js" defer></script>
+<script src="frontend/position-dialog.js" defer></script>
 
 
 <!-- ============================================================
@@ -1271,6 +1273,7 @@ const UI = {
 };
 
 let START_FROM_SETUP = false;
+let RESUME_POSITION = null;
 let GAME_PREFERENCES = { theme: "ember", pieceSize: "standard", animations: true };
 try {
     const sessionSetup = JSON.parse(sessionStorage.getItem("astaChammaSetup") || "null");
@@ -1279,6 +1282,7 @@ try {
         UI.selectedPlayerCount = Math.min(4, Math.max(2, sessionSetup.gamePlayerCount));
         UI.seatModes = Object.fromEntries((sessionSetup.players || []).map(player => [player.color, player.mode]));
         GAME_PREFERENCES = { ...GAME_PREFERENCES, ...(sessionSetup.prefs || {}) };
+        RESUME_POSITION = sessionSetup.position || null;
         sessionStorage.removeItem("astaChammaSetup");
     }
 } catch (error) {
@@ -2907,6 +2911,14 @@ function startGame() {
             return;
         }
 
+        if (RESUME_POSITION) {
+            const restored = Core.restorePosition(RESUME_POSITION);
+            if (!restored.success) {
+                setStatus(restored.reason, "error");
+                return;
+            }
+        }
+
         UI.gameStarted =
             true;
 
@@ -2951,6 +2963,12 @@ function startGame() {
     }
 
 }
+
+window.AstaChammaExportPosition = () => {
+    const position = Core.exportPosition();
+    position.players.forEach(player => { player.mode = UI.seatModes[player.color]; });
+    return position;
+};
 
 
 /* ============================================================
