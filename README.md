@@ -19,9 +19,9 @@ A small collection of browser games built with HTML, CSS, and vanilla JavaScript
 
 The root `AstaChamma.html` is the setup and rules page. Choose 2–4 players and one of the supported modes: 2 players (H-H or H-A), 3 players (H-H-H, H-H-A, or H-A-A), and 4 players (H-H-H-H, H-H-H-A, H-H-A-A, or H-A-A-A). `H` means human; `A` means the built-in local AI. The setup also lets players choose Ember, Ivory, or Jade styling, piece size, and board animation preference. These choices are passed through session storage to `AstaChamma/AstaChamma.html`, which is the gameplay screen; starting a new game returns to setup.
 
-The game implementation is being integrated from a modular browser engine. Its code covers the 24-space outer route, center Core, three Knights and one King per player, gavva rolls, safe positions, type-matched captures, bonus rolls, Core entry, and turn movement assignment. The agreed rules also include an 8-triggered extra roll, 32-point turn limit, Teen Tigada cancellation, indivisible rolls, the no-waste rule, even-roll King movement, and a capture requirement before Core entry. These rules still need broader browser play-throughs and edge-case regression checks before the game should be described as fully verified.
+The game implementation uses a modular browser engine. Its code covers the 24-space outer route, center Core, three Knights and one King per player, gavva rolls, safe positions, type-matched captures, bonus rolls, Core entry, and turn movement assignment. The agreed rules also include an 8-triggered extra roll, 32-point turn limit, Teen Tigada cancellation, indivisible rolls, the no-waste rule, even-roll King movement, and a capture requirement before Core entry. Engine schema and state-transition verification is complete, including entry, movement, winning, cancellation, and restoration of a saved position. A live restored match was also completed on GitHub Pages.
 
-The nested page currently loads `state.js`, `coins.js`, `gameplay.js`, `rules.js`, and `core.js`. `actions.js` and `turn.js` are also in the repository, but are not loaded by the current page. The live UI and loaded engine are the current runtime path.
+The nested page loads `state.js`, `coins.js`, `gameplay.js`, `rules.js`, and `core.js`. The older duplicate `actions.js` and `turn.js` modules were removed because they were not loaded and their responsibilities are implemented by `core.js`.
 
 ### Snakes & Ladders
 
@@ -51,7 +51,7 @@ Then open [http://localhost:8000](http://localhost:8000). Python is only used to
 Games/
 ├── .github/
 │   └── workflows/deploy.yml       # Validate local page assets and deploy Pages
-├── AstaChamma.html                # AstaChamma seat setup
+├── AstaChamma.html                # AstaChamma seat setup and rules popup
 ├── AstaChamma/
 │   ├── AstaChamma.html            # AstaChamma board, UI, and local AI flow
 │   ├── backend/
@@ -59,9 +59,7 @@ Games/
 │   │   ├── coins.js               # Gavva results
 │   │   ├── gameplay.js             # Board routes and coordinates
 │   │   ├── rules.js                # Rule and move validation
-│   │   ├── core.js                 # Loaded game engine/controller
-│   │   ├── actions.js              # Present, currently not loaded by the page
-│   │   └── turn.js                 # Present, currently not loaded by the page
+│   │   └── core.js                 # Loaded game engine/controller
 │   └── frontend/
 │       ├── board.css
 │       └── ui.css
@@ -95,7 +93,7 @@ For deployment, the repository’s Pages publishing source must be **GitHub Acti
 - Keep game pages usable without a backend and avoid putting secrets in HTML or JavaScript.
 - Test changes both by opening the affected page and by checking links/assets from the home page.
 - For AstaChamma rule changes, update the engine and verify the UI passes the selected rolls and player count correctly.
-- The GitHub Pages workflow validates local file references; it does not run gameplay or browser automation tests.
+- The repository includes AstaChamma engine tests covering schema/state transitions. The GitHub Pages workflow validates local file references and deployment. It does not run browser automation for every game.
 
 ## License and assets
 
