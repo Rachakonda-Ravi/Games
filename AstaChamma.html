@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101722">
+  <link rel="stylesheet" href="AstaChamma/frontend/rules-dialog.css">
   <title>AstaChamma · Table</title>
   <style>
     :root{color-scheme:dark;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:#101722;color:#f7f3e9;--accent:#f2c66d;--panel:#192536;--muted:#aeb8c8;--line:#ffffff20}
@@ -29,13 +30,7 @@
         </div>
         <div class="setting-title" style="margin-top:19px">Game mode</div><div id="mode-list" class="mode-list" role="group" aria-label="Human and local AI mode"></div><div id="seat-preview" class="seats" aria-live="polite"></div>
         <div class="setup-actions"><button id="start" class="start" type="button">Start playing</button></div><div id="setup-message" class="toast" role="status" aria-live="polite"></div>
-        <details class="rules"><summary>Read the playing rules</summary><div class="rules-content">
-          <h3>Goal and pieces</h3><p>Play with two, three, or four players. Each player has three Knights and one King, travels their own 24-space route, and aims to bring all four pieces into the center Core.</p>
-          <h3>Gavva and turns</h3><ul><li>A cast gives 1, 2, 3, 4, or 8 movement points. An 8 grants another cast.</li><li>Resolve every bonus cast before assigning movement. Assign each complete roll to one piece; rolls cannot be split.</li><li>Movement rolls may be assigned to different pieces in any order.</li><li>If any accumulated roll cannot be assigned legally, the whole turn is cancelled and pieces return to their positions at the start of that turn.</li><li>The turn total cannot exceed 32. Three consecutive 8s followed by any non-8 cancel the turn.</li></ul>
-          <h3>Moving and entering pieces</h3><ul><li>Knights move the number of spaces shown by the roll.</li><li>Kings move only on even rolls and travel half the roll distance: 2→1, 4→2, 8→4 spaces.</li><li>A roll of 4 can enter up to two new pieces from base; an 8 can enter up to four.</li><li>Captured pieces return only when a legal comeback roll is available. A piece cannot move past the Core.</li></ul>
-          <h3>Captures and safe spaces</h3><ul><li>Capture by landing on an opponent piece of the same type: Knights capture Knights, Kings capture Kings.</li><li>Safe spaces prevent captures. Captures give an extra cast.</li></ul>
-          <h3>Core and winning</h3><ul><li>You must capture at least one opponent before any of your pieces can enter the Core.</li><li>Entering the Core grants an extra cast. The first player to get all four pieces into the Core wins; remaining placements determine the final order.</li></ul>
-        </div></details>
+        <button class="control rules-trigger" type="button" data-open-rules>📖 Playing rules</button>
       </section>
       <aside class="card settings" aria-labelledby="custom-title">
         <h2 id="custom-title">Customize</h2><p class="hint">Your display choices are saved on this device.</p>
@@ -46,6 +41,7 @@
       </aside>
     </div>
   </main>
+  <script src="AstaChamma/frontend/rules-dialog.js" defer></script>
   <script>
     "use strict";
     const colors=["Red","Blue","Green","Yellow"];

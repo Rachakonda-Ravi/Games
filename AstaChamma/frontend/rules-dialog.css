@@ -1,0 +1,49 @@
+.rules-trigger { margin-top: 14px; padding: 10px 14px; font-weight: 700; }
+.asta-rules-dialog {
+  box-sizing: border-box;
+  width: min(680px, calc(100% - 32px));
+  max-height: min(85vh, 850px);
+  padding: 0;
+  border: 1px solid #ad8957;
+  border-radius: 22px;
+  background: #192536;
+  color: #f7f3e9;
+  box-shadow: 0 24px 80px #0008;
+  font: 400 1rem/1.55 system-ui, sans-serif;
+}
+.asta-rules-dialog::backdrop { background: #090d18b8; }
+.asta-rules-heading, .asta-rules-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px 24px;
+}
+.asta-rules-heading { border-bottom: 1px solid #ffffff25; }
+.asta-rules-heading h2 { margin: 0; font: 700 clamp(1.3rem, 4vw, 1.8rem)/1.2 Georgia, serif; color: #ffe3a0; }
+.asta-rules-body { padding: 6px 24px; }
+.asta-rules-body section { margin: 18px 0; }
+.asta-rules-body h3 { margin: 0 0 5px; color: #ffe3a0; font-size: 1.05rem; }
+.asta-rules-body p, .asta-rules-body ul { margin: 0; }
+.asta-rules-body ul { padding-left: 22px; }
+.asta-rules-body li + li { margin-top: 5px; }
+.asta-rules-footer { justify-content: flex-end; border-top: 1px solid #ffffff25; }
+.asta-rules-close, .asta-rules-done {
+  border: 1px solid #e4b96b;
+  border-radius: 12px;
+  background: #f2c66d;
+  color: #231b10;
+  cursor: pointer;
+  font: 700 1rem/1 system-ui, sans-serif;
+  padding: 10px 16px;
+}
+.asta-rules-close { font-size: 1.5rem; padding: 5px 11px; }
+.asta-rules-dialog button:focus-visible { outline: 3px solid #8ed8ff; outline-offset: 3px; }
+html[data-theme="ivory"] .asta-rules-dialog { background: #fffaf0; color: #30291d; }
+html[data-theme="ivory"] .asta-rules-heading h2,
+html[data-theme="ivory"] .asta-rules-body h3 { color: #694b20; }
+html[data-theme="ivory"] .asta-rules-heading,
+html[data-theme="ivory"] .asta-rules-footer { border-color: #8f6b354d; }
+html[data-theme="jade"] .asta-rules-dialog { background: #19372d; }
+html[data-theme="jade"] .asta-rules-heading h2,
+html[data-theme="jade"] .asta-rules-body h3 { color: #aee4c5; }

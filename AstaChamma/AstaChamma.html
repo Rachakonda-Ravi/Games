@@ -15,6 +15,7 @@
 
     <link rel="stylesheet" href="frontend/board.css">
     <link rel="stylesheet" href="frontend/ui.css">
+    <link rel="stylesheet" href="frontend/rules-dialog.css">
 
     <style>
         /* =====================================================
@@ -989,6 +990,7 @@
         </div>
 
         <div class="header-actions">
+            <button class="game-button" type="button" data-open-rules>Rules</button>
             <button
                 id="new-game-button"
                 class="game-button"
@@ -1229,6 +1231,7 @@
 <script src="backend/gameplay.js"></script>
 <script src="backend/rules.js"></script>
 <script src="backend/core.js"></script>
+<script src="frontend/rules-dialog.js" defer></script>
 
 
 <!-- ============================================================
@@ -2050,6 +2053,7 @@ function selectPiece(
                 return;
             }
             render();
+            if (State.getGameState().hasRolled) handleRollOptions();
             handlePostAction();
             return;
         }
@@ -2200,6 +2204,7 @@ function attemptMoveTo(
 
         render();
 
+        if (State.getGameState().hasRolled) handleRollOptions();
         handlePostAction();
 
     } catch (error) {
@@ -2395,6 +2400,11 @@ function handleRollOptions() {
     const state =
         State.getGameState();
 
+    if (state.gameOver) {
+        showResult();
+        return;
+    }
+
     chunkArea.innerHTML = "";
 
     chunkArea.classList.remove(
@@ -2522,6 +2532,7 @@ function selectRollChunk(
 
         UI.selectedRollIndex = rollIndex;
         UI.selectedChunk = Core.getTurnState().rolls[rollIndex].value;
+        clearDestinations();
         splitButton.classList.remove("visible");
 
         document
@@ -2541,10 +2552,10 @@ function selectRollChunk(
                 }
             );
 
-        setStatus(
-            `Roll ${UI.selectedChunk} selected. Choose a piece.`,
-            "success"
-        );
+        const choices = Core.getAllAvailableActions().find(group => group.rollIndex === rollIndex)?.pieces || [];
+        setStatus(choices.length
+            ? `Roll ${UI.selectedChunk} selected. Choose a piece.`
+            : "This roll has no legal piece right now. Choose another roll.", choices.length ? "success" : "warning");
 
         render();
 

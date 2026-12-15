@@ -843,6 +843,9 @@
     function cancelTurn(
         reason
     ) {
+        if (getState().gameOver) {
+            return { success: false, reason: "Game is already over." };
+        }
         const cancelledPlayer = getCurrentPlayer();
         restoreTurnStart();
         const end = endTurn("cancelled");
@@ -870,6 +873,7 @@
             const state = getState();
             for (const key of Object.keys(state)) delete state[key];
             Object.assign(state, clone(turnStartSnapshot));
+            placementOrder = [...(turnStartSnapshot.placementOrder || [])];
         }
         resetCurrentTurn();
     }
@@ -1003,6 +1007,9 @@
 
         turnState.selectedPieceId =
             null;
+
+
+        getState().selectedPieceId = null;
 
 
         return {
