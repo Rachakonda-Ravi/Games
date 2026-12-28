@@ -1,23 +1,55 @@
-# Ignore everything by default
+# Only ship the game files listed below and repository essentials.
 *
 
-# But allow these folders (and their contents)
-!AstaChamma/
-!AstaChamma/**
-!img/
-!img/**
+# Traverse these directories without admitting arbitrary contents.
+!/.github/
+!/.github/workflows/
+!/img/
+!/AstaChamma/
+!/AstaChamma/backend/
+!/AstaChamma/frontend/
+!/BusinessGame/
+!/BusinessGame/assets/
+!/BusinessGame/backend/
+!/BusinessGame/frontend/
 
-# Allow GitHub Actions workflow
-!.github/
-!.github/workflows/
-!.github/workflows/deploy.yml
-
-# Allow these specific files at root
-!.gitignore
-!LICENSE
-!AstaChamma.html
-!index.html
-!README.md
-!S&L.html
-!Tambola.html
-!TicTacToe.html
+# Add new runtime dependencies explicitly.
+!/.github/workflows/deploy.yml
+!/.gitignore
+!/AstaChamma.html
+!/AstaChamma/AstaChamma.html
+!/AstaChamma/backend/coins.js
+!/AstaChamma/backend/core.js
+!/AstaChamma/backend/gameplay.js
+!/AstaChamma/backend/rules.js
+!/AstaChamma/backend/state.js
+!/AstaChamma/frontend/board.css
+!/AstaChamma/frontend/position-dialog.js
+!/AstaChamma/frontend/rules-dialog.css
+!/AstaChamma/frontend/rules-dialog.js
+!/AstaChamma/frontend/table-view.css
+!/AstaChamma/frontend/table-view.js
+!/AstaChamma/frontend/ui.css
+!/BusinessGame.html
+!/BusinessGame/assets/cities.png
+!/BusinessGame/assets/services.png
+!/BusinessGame/backend/ai.js
+!/BusinessGame/backend/board.js
+!/BusinessGame/backend/gameplay.js
+!/BusinessGame/backend/mortgage.js
+!/BusinessGame/BusinessGame.html
+!/BusinessGame/frontend/art.js
+!/BusinessGame/frontend/common.js
+!/BusinessGame/frontend/deeds.js
+!/BusinessGame/frontend/setup.js
+!/BusinessGame/frontend/table.js
+!/BusinessGame/frontend/ui.css
+!/games.css
+!/img/fireHallows.png
+!/img/iceHallows.png
+!/index.html
+!/LICENSE
+!/README.md
+!/S&L.html
+!/Tambola.html
+!/TicTacToe.html

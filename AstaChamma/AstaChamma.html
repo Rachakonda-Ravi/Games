@@ -972,24 +972,25 @@
         html[data-piece-size="large"] .board-grid .piece { width: 72%; }
         html[data-animations="off"] *, html[data-animations="off"] *::before, html[data-animations="off"] *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
     </style>
-</head>
+<link rel="stylesheet" href="../games.css">
+<link rel="stylesheet" href="frontend/table-view.css"><script defer src="frontend/table-view.js"></script></head>
 
-<body>
+<body class="collection asta">
 
-<div class="game-app">
+<div class="game-app auto-hide">
 
     <!-- ========================================================
          HEADER
          ======================================================== -->
 
-    <header class="game-header">
+    <div id="asta-tools"><button id="asta-handle" aria-label="Table menu" aria-controls="asta-header" aria-expanded="false">⌄</button><header id="asta-header" class="game-header">
 
         <div class="brand">
             <h1>AstaChamma</h1>
-            <p>Gavva • Strategy • Tradition</p>
+
         </div>
 
-        <div class="header-actions">
+        <div class="header-actions"><button class="game-button" type="button" id="asta-full">Pin menu</button><a class="homeLink" href="../index.html">← Games</a>
             <button class="game-button" type="button" data-open-rules>Rules</button>
             <button class="game-button" type="button" data-save-position>Save position</button>
             <button
@@ -1001,7 +1002,7 @@
             </button>
         </div>
 
-    </header>
+    </header></div>
 
 
     <!-- ========================================================
@@ -1009,56 +1010,19 @@
          ======================================================== -->
 
     <main class="game-layout">
-
-        <!-- ====================================================
-             LEFT PANEL
-             ==================================================== -->
-
-        <aside class="side-panel left-panel">
-
-            <section class="panel player-panel">
-
-                <div class="panel-title">
-                    Players
-                </div>
-
-                <div class="panel-body">
-
-                    <div
-                        id="player-list"
-                        class="player-list"
-                    ></div>
-
-                </div>
-
-            </section>
-
-        </aside>
-
-
-        <!-- ====================================================
-             BOARD
-             ==================================================== -->
-
-        <section class="board-panel">
-
-            <div
+ <section class="board-panel" aria-label="AstaChamma board">
+  <div id="astachamma-board"></div>
+ </section>
+ <aside class="table-rail">
+  <section class="play-card">
+   <div class="table-name">AstaChamma</div>
+   <div
                 id="turn-indicator"
                 class="turn-indicator"
             >
                 Red's turn
             </div>
 
-            <div id="astachamma-board"></div>
-
-        </section>
-
-
-        <!-- ====================================================
-             RIGHT PANEL
-             ==================================================== -->
-
-        <aside class="side-panel right-panel">
 
             <!-- GAVVA -->
 
@@ -1157,7 +1121,7 @@
 
                     <div
                         id="status-box"
-                        class="status-box"
+                        class="status-box" aria-live="polite"
                     >
                         Start a game to begin.
                     </div>
@@ -1166,9 +1130,28 @@
 
             </section>
 
-        </aside>
 
-    </main>
+  </section>
+  <section class="panel player-panel">
+
+                <div class="panel-title">
+                    Players
+                </div>
+
+                <div class="panel-body">
+
+                    <div
+                        id="player-list"
+                        class="player-list"
+                    ></div>
+
+                </div>
+
+            </section>
+
+
+ </aside>
+</main>
 
 </div>
 
@@ -2433,7 +2416,7 @@ function handleRollOptions() {
     }
 
     if (rollRecords.length && Core.getAllAvailableActions().every(group => group.pieces.length === 0)) {
-        const result = Core.cancelTurn("No legal assignment for the accumulated rolls.");
+        const result = Core.cancelTurn("No legal move for this cast. Turn passed.");
         renderGavva([], null);
         render();
         handlePostAction();
@@ -2497,9 +2480,8 @@ function handleRollOptions() {
             chunkArea.children.length > 0
         ) {
 
-            chunkArea.classList.add(
-                "visible"
-            );
+            chunkArea.classList.add("visible");
+            setStatus("Select a roll, then choose a highlighted piece.");
 
         }
 
@@ -2745,7 +2727,7 @@ function runLocalAiStep() {
     const groups = Core.getAllAvailableActions();
     const choices = groups.flatMap(group => (group.pieces || []).map(action => ({...action, rollIndex:group.rollIndex})));
     if (!choices.length) {
-        const result = Core.cancelTurn("No legal assignment for the accumulated rolls.");
+        const result = Core.cancelTurn("No legal move for this cast. Turn passed.");
         renderGavva([], null);
         render();
         handlePostAction();
@@ -2773,6 +2755,19 @@ function runLocalAiStep() {
 }
 
 function handlePostAction() {
+    // A resolved action must never leave selectable rolls for the next player.
+    if (!State.getGameState().hasRolled) {
+        chunkArea.replaceChildren();
+        chunkArea.classList.remove("visible");
+        splitButton.classList.remove("visible");
+        UI.selectedRollIndex = null;
+        UI.selectedChunk = null;
+        if (!Core.getTurnState().bonusRolls) {
+            UI.lastRoll = null;
+            UI.lastCoins = [];
+            renderGavva([], null);
+        }
+    }
 
     const state =
         State.getGameState();

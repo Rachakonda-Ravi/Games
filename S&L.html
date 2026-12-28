@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 
-<title>Snake & Ladder</title>
+<title>Snakes &amp; Ladders</title>
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Poppins:wght@400;500;600;700&display=swap');
@@ -1230,15 +1230,16 @@ input[type="number"]{
     }
 }
 </style>
+<link rel="stylesheet" href="games.css">
 </head>
 
-<body>
+<body data-finish="heritage" class="collection snakes">
 
 <div class="app">
 
 <header class="topbar">
 
-    <div class="top-left">
+    <div class="top-left"><a class="homeLink" href="index.html">← Games</a>
         <button
             class="icon-btn"
             onclick="openModal('settingsModal')">
@@ -1247,7 +1248,7 @@ input[type="number"]{
     </div>
 
     <div class="game-title">
-        🎲 SNAKE & LADDER
+        Snakes &amp; Ladders
     </div>
 
     <div class="top-right">
@@ -1586,7 +1587,7 @@ input[type="number"]{
         id="themeSettings"
         class="tab-content">
 
-        <div class="theme-grid">
+        <div class="theme-grid"><button class="theme-btn theme-heritage" onclick="setTheme('heritage')">Heritage</button>
 
             <button
                 class="theme-btn theme-aurora"
@@ -2159,7 +2160,7 @@ function showTab(button,id){
    THEMES
 ========================================================= */
 
-const themes={
+const themes={heritage:{bg1:"#46201c",bg2:"#873d29"},
 
     aurora:{
         bg1:"#07111f",
@@ -2194,7 +2195,7 @@ const themes={
 };
 
 
-function setTheme(name){
+function setTheme(name){document.body.dataset.finish=name;
 
     const theme =
         themes[name];
@@ -2490,9 +2491,7 @@ function generateBoardLinks(){
         Draw after the DOM has settled.
     */
 
-    requestAnimationFrame(
-        drawBoardLinks
-    );
+    requestAnimationFrame(resizeCanvas);
 
 }
 
@@ -3609,7 +3608,14 @@ function renderTokens(){
    START GAME
 ========================================================= */
 
+let matchVersion=0;
+function scheduleTurn(callback, delay){
+    const version=matchVersion;
+    setTimeout(()=>{ if(version===matchVersion) callback(); },delay);
+}
 function startGame(){
+    matchVersion++;
+    document.body.classList.add("in-play");
 
     hideVictory();
 
@@ -3648,7 +3654,7 @@ function startGame(){
     );
 
 
-    setTimeout(
+    scheduleTurn(
         computerTurnIfNeeded,
         500
     );
@@ -3807,7 +3813,7 @@ function performRoll(){
     );
 
 
-    setTimeout(
+    scheduleTurn(
         ()=>{
             movePlayer(
                 player,
@@ -3912,7 +3918,7 @@ function animateMovement(
     );
 
 
-    setTimeout(
+    scheduleTurn(
         ()=>{
             animateMovement(
                 player,
@@ -3963,7 +3969,7 @@ function resolveSpecialSquare(
         );
 
 
-        setTimeout(
+        scheduleTurn(
             ()=>{
                 animateMovement(
                     player,
@@ -4013,7 +4019,7 @@ function resolveSpecialSquare(
         );
 
 
-        setTimeout(
+        scheduleTurn(
             ()=>{
                 animateMovement(
                     player,
@@ -4109,7 +4115,7 @@ function finishTurn(){
         ].isComputer;
 
 
-    setTimeout(
+    scheduleTurn(
         computerTurnIfNeeded,
         500
     );
@@ -4148,7 +4154,7 @@ function computerTurnIfNeeded(){
     );
 
 
-    setTimeout(
+    scheduleTurn(
         ()=>{
             performRoll();
         },
@@ -5253,12 +5259,7 @@ modeChanged();
 
 generateBoardLinks();
 
-setTimeout(
-    ()=>{
-        resizeCanvas();
-    },
-    100
-);
+new ResizeObserver(resizeCanvas).observe(board);
 
 </script>
 

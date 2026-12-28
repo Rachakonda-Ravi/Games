@@ -1,0 +1,559 @@
+/* The board always gets the largest square available inside its own grid area. */
+body.asta {
+  --trim: #efc982;
+  --base: #321c19;
+  --plate: #482822;
+  --label: #ffefd4;
+  --tile: #f6dfac;
+  --safe: #8a3628;
+  --rail: clamp(326px, 32vw, 410px);
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding: 0;
+}
+html[data-theme="jade"] body.asta {
+  --base: #0d2924;
+  --plate: #153c34;
+  --trim: #a6e0bc;
+  --safe: #176555;
+  --tile: #ebdeb6;
+}
+html[data-theme="ivory"] body.asta {
+  --base: #fff8e8;
+  --plate: #f5e5c6;
+  --trim: #734721;
+  --safe: #9e432e;
+  --label: #39261a;
+  --tile: #fff0d2;
+}
+.asta .game-app {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  max-width: 1540px;
+  margin: auto;
+}
+.asta .game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--rail);
+  grid-template-rows: minmax(0, 1fr);
+  gap: clamp(10px, 2vw, 30px);
+  height: 100%;
+  min-height: 0;
+  align-items: center;
+  padding: 12px clamp(10px, 2.4vw, 44px);
+}
+.auto-hide .game-layout {
+  padding-top: 25px;
+}
+.asta .board-panel {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  grid-template: 100%/100%;
+  background: none;
+  box-shadow: none;
+  border: none;
+  padding: 0;
+  order: 0;
+}
+.asta #astachamma-board {
+  width: min(100cqw, 100cqh);
+  height: auto;
+  container-type: inline-size;
+}
+.asta .board-grid {
+  width: 100%;
+  height: 100%;
+  padding: 1.65cqw;
+  gap: 0.66cqw;
+  border: double 0.85cqw #d8a558;
+  border-radius: 4cqw;
+  background: linear-gradient(130deg, #90512c, #442219 45%, #271312);
+  box-shadow:
+    0 10px 28px #1d0a0860,
+    inset 0 0 0 0.65cqw #482416;
+}
+.asta .board-cell {
+  border-radius: 1.35cqw;
+  flex-wrap: wrap;
+  align-content: center;
+}
+.asta .board-cell.path-outer {
+  background: linear-gradient(145deg, #fff4d7, var(--tile));
+  box-shadow:
+    inset 0 0 0 1px #fff8,
+    inset 0 -0.5cqw 0.7cqw #67310029;
+}
+.asta .board-cell.safe {
+  background:
+    linear-gradient(45deg, transparent 49%, #ffe6ae75 49% 51%, transparent 51%),
+    linear-gradient(
+      -45deg,
+      transparent 49%,
+      #ffe6ae75 49% 51%,
+      transparent 51%
+    ),
+    var(--safe);
+  box-shadow:
+    inset 0 0 0 0.45cqw #ffffff18,
+    inset 0 0 0 0.63cqw #f7d48d88;
+}
+.asta .board-cell.safe:empty:after {
+  content: "◆";
+  display: grid;
+  place-items: center;
+  width: 5cqw;
+  aspect-ratio: 1;
+  color: #f6d290;
+  font: 3.5cqw Georgia;
+  background: var(--safe);
+  border-radius: 50%;
+  border: 0.27cqw solid currentColor;
+}
+.asta .board-cell.core {
+  border-radius: 50%;
+  border: 0.6cqw double #fff2c3;
+  box-shadow:
+    0 0 0 0.65cqw #a1692b,
+    inset 0 0 0 1cqw #ffefb45c,
+    inset 0 0 0 1.2cqw #8b571b;
+}
+.asta .core-label {
+  font: 700 2.55cqw Georgia;
+  letter-spacing: 0.06em;
+}
+.asta .board-grid .piece {
+  height: auto;
+  min-width: 0;
+  padding: 0;
+  font-size: 5.7cqw;
+  color: #20120e;
+}
+.asta .board-grid .board-cell:has(.piece:nth-of-type(2)) .piece {
+  width: 46%;
+  font-size: 4cqw;
+}
+.asta .board-grid .board-cell:has(.piece:nth-of-type(5)) .piece {
+  width: 31%;
+  font-size: 3cqw;
+}
+.asta .board-grid .board-cell:has(.piece:nth-of-type(10)) .piece {
+  width: 24%;
+  font-size: 2cqw;
+}
+.asta .destination-marker {
+  border: 0.65cqw dashed #2a926d;
+  background: #82e6bc59;
+  box-shadow: 0 0 0 0.5cqw #fff8;
+  z-index: 7;
+}
+.table-rail {
+  max-height: 100%;
+  min-width: 0;
+  overflow: auto;
+  display: grid;
+  align-content: start;
+  gap: 12px;
+  padding: 3px;
+  scrollbar-width: thin;
+}
+.asta .table-rail :is(.panel, .play-card) {
+  background: var(--base);
+  border: 1px solid color-mix(in srgb, var(--trim), transparent 45%);
+  border-radius: 18px;
+  box-shadow:
+    inset 0 0 0 4px var(--base),
+    inset 0 0 0 5px #b68a4333;
+  color: var(--label);
+  padding: 16px;
+}
+.asta .play-card .panel {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+}
+.asta .table-rail .panel-title {
+  display: none;
+}
+.asta .table-rail .panel-body {
+  padding: 0;
+}
+.table-name {
+  text-align: center;
+  color: var(--trim);
+  font: 600 clamp(24px, 2.45vw, 38px) Georgia;
+  letter-spacing: -0.035em;
+}
+.asta .turn-indicator {
+  color: var(--label);
+  margin: 4px 0 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: 600 15px system-ui;
+  letter-spacing: 0;
+}
+.asta .gavva-display {
+  flex-direction: row;
+  justify-content: center;
+  gap: 16px;
+  border-block: 1px solid #c3985b42;
+  padding: 10px 0;
+  margin-bottom: 12px;
+}
+.asta .gavva-cups {
+  flex-wrap: nowrap;
+  gap: 6px;
+}
+.asta .gavva {
+  width: clamp(27px, 3vw, 38px);
+  height: auto;
+  aspect-ratio: 1;
+}
+.asta .roll-result-value {
+  color: var(--trim);
+  font-size: 1.5rem;
+}
+.asta .roll-result-label {
+  color: var(--label);
+  font-size: 10px;
+}
+.asta .roll-result {
+  min-width: 50px;
+}
+.asta .control-stack .game-button {
+  font: 600 16px system-ui;
+  letter-spacing: 0;
+  padding: 11px;
+}
+.asta .chunk-button {
+  background: var(--plate);
+  color: var(--label);
+}
+.asta .status-box {
+  background: transparent;
+  color: var(--label);
+  min-height: 36px;
+  font: 14px/1.35 system-ui;
+  border: 0;
+  padding: 10px 0 0;
+}
+.asta .player-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.asta .player-card {
+  padding: 8px 5px;
+  background: var(--plate);
+  min-width: 0;
+}
+.asta .player-card.current {
+  transform: none;
+  border-color: var(--trim);
+  box-shadow: inset 0 0 0 1px var(--trim);
+}
+.asta .player-name {
+  font: 600 14px system-ui;
+  color: var(--label);
+}
+.asta .player-card-top {
+  justify-content: center;
+}
+.asta .player-stats {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 4px;
+}
+.asta .stat,
+.asta .stat strong {
+  font: 11px system-ui;
+  background: none;
+  color: var(--label);
+  padding: 0;
+  display: inline;
+  margin: 0;
+}
+.asta .player-piece-base {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  border: 0;
+  padding: 0;
+  margin-top: 8px;
+}
+.asta .player-piece-base:empty {
+  display: none;
+}
+.asta .player-piece-base .piece {
+  width: 100%;
+  height: auto;
+  min-width: 0;
+  font-size: 16px;
+  padding: 0;
+  max-width: 44px;
+}
+.asta .player-piece-base .piece.movable {
+  outline: 2px solid var(--trim);
+}
+#asta-tools {
+  z-index: 20;
+  position: relative;
+}
+#asta-handle {
+  display: none;
+}
+.asta .game-header {
+  flex-direction: row;
+  margin: 0;
+  padding: 9px 18px;
+  border-radius: 0;
+  gap: 10px;
+  background: var(--base);
+  align-items: center;
+}
+.asta .game-header .brand h1 {
+  font: 600 24px Georgia;
+  color: var(--trim);
+}
+.asta .header-actions {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.asta .header-actions :is(.game-button, .homeLink) {
+  width: auto;
+  font: 600 14px system-ui;
+  letter-spacing: 0;
+  white-space: nowrap;
+  padding: 9px 12px;
+  margin: 0;
+  background: var(--plate);
+  color: var(--label);
+  border: 1px solid #c3985b88;
+}
+.asta .header-actions .homeLink {
+  order: -1;
+}
+#asta-full {
+  order: 3;
+}
+.auto-hide #asta-tools {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 15px;
+}
+.auto-hide #asta-handle {
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0 27px 5px;
+  font: 700 18px/16px system-ui;
+  border: 1px solid var(--trim);
+  background: var(--base);
+  color: var(--trim);
+  border-radius: 0 0 18px 18px;
+  cursor: pointer;
+  z-index: 2;
+}
+.auto-hide .game-header {
+  visibility: hidden;
+  transform: translateY(-105%);
+  transition:
+    transform 0.2s,
+    visibility 0.2s;
+}
+.auto-hide #asta-tools.expanded {
+  height: auto;
+}
+.auto-hide .expanded .game-header {
+  visibility: visible;
+  transform: none;
+}
+.auto-hide .expanded #asta-handle {
+  top: 100%;
+}
+@media (max-width: 850px) {
+  body.asta {
+    --rail: 290px;
+  }
+  .asta .game-header .brand {
+    display: none;
+  }
+  .asta .game-header {
+    justify-content: center;
+    padding: 6px;
+  }
+  .asta .header-actions :is(.game-button, .homeLink) {
+    font-size: 12px;
+    padding: 7px;
+  }
+  .asta .table-rail :is(.play-card, .player-panel) {
+    padding: 10px;
+  }
+  .asta .stat,
+  .asta .stat strong {
+    font-size: 10px;
+  }
+}
+@media (orientation: portrait) {
+  .asta .game-layout {
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    padding-inline: 8px;
+    gap: 6px;
+  }
+  .table-rail {
+    max-height: 49dvh;
+    gap: 6px;
+    width: min(100%, 680px);
+    margin: auto;
+  }
+  .asta .table-name {
+    display: none;
+  }
+  .asta .play-card {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 4px 8px;
+  }
+  .asta .play-card .turn-indicator,
+  .asta .play-card .panel:last-child {
+    grid-column: 1/-1;
+    margin: 0;
+  }
+  .asta .gavva-display {
+    gap: 5px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .asta .gavva {
+    width: 5.8vw;
+  }
+  .asta .gavva-cups {
+    gap: 2px;
+  }
+  .asta .roll-result {
+    min-width: 25px;
+  }
+  .asta .roll-result-label {
+    display: none;
+  }
+  .asta .status-box {
+    padding: 2px;
+    min-height: 22px;
+    font-size: 12px;
+  }
+  .asta .control-stack .game-button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  .asta .player-piece-base .piece {
+    max-width: 36px;
+  }
+  .asta .player-card {
+    padding: 4px;
+  }
+  .asta .player-piece-base {
+    margin-top: 4px;
+  }
+  .asta .player-stats {
+    margin: 0;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .asta .table-name {
+    display: none;
+  }
+  .asta .table-rail {
+    gap: 6px;
+  }
+  .asta .gavva-display {
+    padding: 4px;
+    margin-bottom: 5px;
+  }
+  .asta .status-box {
+    font-size: 12px;
+    min-height: 22px;
+  }
+  .asta .turn-indicator {
+    margin: 0;
+  }
+  .asta .player-card {
+    padding: 4px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auto-hide .game-header {
+    transition: none;
+  }
+}
+html[data-animations="off"] .game-header {
+  transition: none;
+}
+
+/* Preserve the uncluttered control group across all table finishes. */
+body.asta .game-app .play-card .panel {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+.asta .player-stats {
+  gap: 10px;
+}
+.asta .player-name {
+  gap: 6px;
+}
+.asta .player-card.current .player-name {
+  color: var(--trim);
+}
+.asta .game-app:not(.auto-hide) .table-name {
+  display: none;
+}
+.asta .table-rail .play-card .panel-body {
+  color: var(--label);
+}
+@media (max-height: 440px) and (orientation: landscape) {
+  .asta .table-rail {
+    gap: 4px;
+    padding: 0;
+  }
+  .asta .table-rail :is(.player-panel, .play-card) {
+    padding: 7px 9px;
+  }
+  .asta .player-list {
+    gap: 4px;
+  }
+  .asta .player-piece-base {
+    margin-top: 2px;
+  }
+  .asta .player-stats {
+    margin-top: 1px;
+  }
+  .asta .player-piece-base .piece {
+    max-width: 25px;
+  }
+  .asta .control-stack .game-button {
+    padding: 5px;
+  }
+  .asta .status-box {
+    padding-top: 4px;
+  }
+}

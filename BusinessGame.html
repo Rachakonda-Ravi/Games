@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Business Game · Table setup</title>
+    <link rel="stylesheet" href="BusinessGame/frontend/ui.css" />
+  </head>
+  <body>
+    <header>
+      <a href="index.html" id="exit">← Games</a>
+      <nav>
+        <button id="rules">Rules</button
+        ><button id="settings">⚙ Settings</button>
+      </nav>
+    </header>
+    <main id="setup">
+      <section class="hero">
+        <small>THE INDIAN PROPERTY GAME</small>
+        <h1>Business<br /><i>Game</i></h1>
+        <div id="art"></div>
+        <div id="themes"></div>
+        <div class="modes" aria-label="Appearance" role="group">
+          <button data-mode="Light">☀ Light</button
+          ><button data-mode="Dark">☾ Dark</button>
+        </div>
+      </section>
+      <section class="paper">
+        <div class="line">
+          <h2>New game</h2>
+          <button id="resume" hidden>Resume saved game</button>
+        </div>
+        <div class="line">
+          Players
+          <div id="count"></div>
+        </div>
+        <div id="seats"></div>
+        <p class="note">Turns follow Green → Blue → Red → Gold.</p>
+        <div class="line">
+          <button id="house">Homebrew rules</button
+          ><select aria-label="Preset" id="preset">
+            <option>Recommended</option>
+            <option>Classic</option>
+            <option>Quick Game</option>
+            <option>Custom</option>
+          </select>
+        </div>
+        <p id="summary"></p>
+        <button class="primary" id="start">Set Up Table →</button>
+        <p role="alert" id="error"></p>
+      </section>
+    </main>
+    <dialog id="modal">
+      <div class="line">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="BusinessGame/frontend/setup.js"></script>
+  </body>
+</html>

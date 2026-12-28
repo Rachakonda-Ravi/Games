@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Business Game · Play</title>
+    <link rel="stylesheet" href="frontend/ui.css" />
+  </head>
+  <body class="playing full">
+    <div id="tray">
+      <button
+        id="handle"
+        aria-expanded="false"
+        aria-controls="tools"
+        aria-label="Table menu"
+      >
+        ⌄
+      </button>
+      <header id="tools">
+        <a href="../BusinessGame.html" id="exit">← Save & exit</a>
+        <nav>
+          <button id="rules">Rules</button
+          ><button id="settings">⚙ Settings</button
+          ><button id="full" aria-pressed="true">Exit full page</button>
+        </nav>
+      </header>
+    </div>
+    <main id="game">
+      <div class="pan">
+        <section id="board" aria-label="Business board"></section>
+      </div>
+      <aside>
+        <section id="action" class="paper" aria-live="polite"></section>
+        <section id="players"></section>
+        <button id="history">Transaction history</button>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="line">
+        <h2 id="title"></h2>
+        <button id="close" aria-label="Close">×</button>
+      </div>
+      <div id="content"></div>
+    </dialog>
+    <script type="module" src="frontend/table.js"></script>
+  </body>
+</html>

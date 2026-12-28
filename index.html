@@ -1,486 +1,237 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ravi's Games 🎮</title>
-    <!-- Light Theme Favicon (Fire/Ice PNG) -->
-    <link rel="icon" type="image/png" href="./img/fireHallows.png"
-        media="(prefers-color-scheme: light)">
-
-    <!-- Dark Theme Favicon (Fire PNG) -->
-    <link rel="icon" type="image/png" href="./img/iceHallows.png"
-        media="(prefers-color-scheme: dark)">
-
-    <!-- Fallback (always loads if no theme preference) -->
-    <link id="favicon" rel="icon" type="image/png" href="./img/fireHallows.png">
-
-    <style id="theme-styles">
-        :root {
-            --bg-primary: #ff9a9e;
-            --bg-secondary: #fecfef;
-            --text-primary: #2d1b69;
-            --shadow: rgba(0,0,0,0.15);
-            --border: rgba(255,255,255,0.6);
-            --btn-hover: rgba(255,255,255,0.4);
-            --accent-gold: #ffd700;
-        }
-        [data-theme="dark"] {
-            --bg-primary: #0f0f23;
-            --bg-secondary: #1a1a3a;
-            --text-primary: #e8e8ff;
-            --shadow: rgba(0,0,0,0.7);
-            --border: rgba(255,255,255,0.2);
-            --btn-hover: rgba(255,255,255,0.2);
-            --accent-gold: #ffed4a;
-        }
-        
-        /* ANIMATED AURORA BOREALIS BACKGROUND */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            color: var(--text-primary);
-            text-align: center;
-            padding: 20px;
-            position: relative;
-            overflow: hidden;
-            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-        
-        /* Aurora Layer 1 - Flowing Waves */
-        body::before {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: 
-                linear-gradient(45deg, transparent 30%, rgba(135,206,250,0.4) 50%, transparent 70%),
-                linear-gradient(-45deg, transparent 30%, rgba(255,182,193,0.3) 50%, transparent 70%),
-                linear-gradient(135deg, transparent 30%, rgba(221,160,221,0.35) 50%, transparent 70%);
-            animation: auroraWave1 8s ease-in-out infinite;
-            z-index: -2;
-        }
-        
-        /* Aurora Layer 2 - Shimmering Curtains */
-        body::after {
-            content: '';
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 200%;
-            height: 200%;
-            background: 
-                radial-gradient(ellipse 30% 30% at 20% 20%, rgba(64,224,208,0.3), transparent 50%),
-                radial-gradient(ellipse 25% 25% at 80% 80%, rgba(255,105,180,0.25), transparent 50%),
-                radial-gradient(ellipse 20% 20% at 40% 60%, rgba(173,216,230,0.2), transparent 50%);
-            animation: auroraCurtains 12s linear infinite;
-            z-index: -1;
-        }
-        
-        @keyframes auroraWave1 {
-            0%, 100% { transform: translateX(-100%) skewX(25deg); opacity: 0.6; }
-            50% { transform: translateX(100%) skewX(-25deg); opacity: 1; }
-        }
-        
-        @keyframes auroraCurtains {
-            0% { transform: translateY(0%) rotate(0deg); }
-            25% { transform: translateY(-20%) rotate(2deg); }
-            50% { transform: translateY(-10%) rotate(-1deg); }
-            75% { transform: translateY(-15%) rotate(1deg); }
-            100% { transform: translateY(0%) rotate(0deg); }
-        }
-        
-        /* FLOATING PARTICLES */
-        .particles {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: -1;
-        }
-        .particle {
-            position: absolute;
-            width: 4px;
-            height: 4px;
-            background: rgba(255,255,255,0.8);
-            border-radius: 50%;
-            animation: float 15s infinite linear;
-        }
-        .particle:nth-child(1) { left: 10%; animation-delay: 0s; }
-        .particle:nth-child(2) { left: 30%; animation-delay: 2s; }
-        .particle:nth-child(3) { left: 50%; animation-delay: 4s; }
-        .particle:nth-child(4) { left: 70%; animation-delay: 6s; }
-        .particle:nth-child(5) { left: 90%; animation-delay: 8s; }
-        @keyframes float {
-            0% { transform: translateY(100vh) scale(0); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-100px) scale(1); opacity: 0; }
-        }
-        
-        /* LOGO ANIMATION */
-        .logo {
-            position: fixed;
-            top: 25px;
-            left: 25px;
-            width: 65px;
-            height: 65px;
-            border-radius: 15px;
-            animation: logoPulse 3s ease-in-out infinite;
-            z-index: 101;
-            box-shadow: 0 0 25px rgba(255,255,255,0.6);
-        }
-        @keyframes logoPulse {
-            0%, 100% { 
-                transform: scale(1) rotate(0deg); 
-                filter: brightness(1) drop-shadow(0 0 10px rgba(255,255,255,0.5));
-            }
-            50% { 
-                transform: scale(1.1) rotate(180deg); 
-                filter: brightness(1.3) drop-shadow(0 0 25px rgba(255,255,255,0.8));
-            }
-        }
-        
-        /* ENHANCED THEME TOGGLE */
-        .theme-toggle {
-            position: fixed;
-            top: 25px;
-            left: 105px;
-            width: 55px;
-            height: 55px;
-            border: 3px solid var(--border);
-            border-radius: 50%;
-            background: rgba(255,255,255,0.2);
-            color: var(--text-primary);
-            font-size: 1.4rem;
-            cursor: pointer;
-            backdrop-filter: blur(20px);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            box-shadow: 0 8px 30px var(--shadow);
-            z-index: 100;
-        }
-        .theme-toggle:hover {
-            transform: scale(1.2) rotate(360deg);
-            background: var(--btn-hover);
-            box-shadow: 0 15px 40px var(--shadow);
-        }
-        .theme-toggle:active {
-            transform: scale(0.95) rotate(0deg);
-        }
-        
-        /* ANIMATED TITLE */
-        h1 {
-            font-size: clamp(2.8rem, 8vw, 4.5rem);
-            margin-bottom: 1.2rem;
-            background: linear-gradient(45deg, var(--accent-gold), #ff6b9d, var(--text-primary), #4ecdc4);
-            background-size: 300% 300%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-            animation: titleShimmer 4s ease-in-out infinite, titleFloat 6s ease-in-out infinite;
-            text-shadow: 2px 2px 10px var(--shadow);
-            filter: drop-shadow(0 0 15px rgba(255,215,0,0.4));
-        }
-        @keyframes titleShimmer {
-            0%, 100% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-        }
-        @keyframes titleFloat {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-10px); }
-        }
-        
-        .subtitle {
-            font-size: 1.4rem;
-            margin-bottom: 3.5rem;
-            opacity: 0.9;
-            animation: fadeInUp 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) 0.5s both;
-            letter-spacing: 1.5px;
-        }
-        
-        /* GAMES GRID WITH 3D EFFECTS */
-        .games-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(300px, 1fr));
-            grid-template-rows: repeat(2, auto);
-            gap: 2.5rem;
-            max-width: 1000px;
-            width: 100%;
-            perspective: 1200px;
-        }
-        .game-btn {
-            background: rgba(255,255,255,0.18);
-            backdrop-filter: blur(25px);
-            border: 3px solid var(--border);
-            border-radius: 25px;
-            padding: 2rem 2.5rem;
-            font-size: 1.3rem;
-            font-weight: 800;
-            color: var(--text-primary);
-            text-decoration: none;
-            transition: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 1.3rem;
-            box-shadow: 0 20px 50px var(--shadow);
-            position: relative;
-            overflow: hidden;
-            transform-style: preserve-3d;
-        }
-        .game-btn::before {
-            content: '';
-            position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(45deg, #ff6b9d, #4ecdc4, #ffd700, #ff9a9e);
-            border-radius: 23px;
-            z-index: -1;
-            opacity: 0;
-            transition: opacity 0.6s ease;
-        }
-        .game-btn::after {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: -100%;
-            width: 100%;
-            height: 100%;
-            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
-            transition: left 0.7s;
-        }
-        .game-btn:hover::before {
-            opacity: 1;
-        }
-        .game-btn:hover::after {
-            left: 100%;
-        }
-        .game-btn:hover {
-            background: var(--btn-hover);
-            transform: translateY(-15px) translateZ(40px) rotateX(8deg) scale(1.05);
-            box-shadow: 0 35px 80px var(--shadow);
-        }
-        .game-icon {
-            font-size: 2.8rem;
-            filter: drop-shadow(0 0 20px rgba(255,255,255,0.8));
-            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-        }
-        .game-btn:hover .game-icon {
-            transform: scale(1.3) rotate(360deg);
-            filter: drop-shadow(0 0 30px var(--accent-gold));
-        }
-        
-        /* FOOTER ANIMATIONS */
-        .footer-content {
-            margin-top: 4rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 1.5rem;
-            animation: fadeInUp 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 1s both;
-        }
-        .credits {
-            opacity: 0.85;
-            font-size: 1.1rem;
-            letter-spacing: 1px;
-            animation: pulseGlow 2s ease-in-out infinite;
-        }
-        @keyframes pulseGlow {
-            0%, 100% { opacity: 0.85; }
-            50% { opacity: 1; }
-        }
-        .trademark-btn {
-            background: rgba(255,215,0,0.25);
-            border: 3px solid rgba(255,215,0,0.6);
-            color: var(--accent-gold);
-            padding: 14px 28px;
-            border-radius: 30px;
-            font-size: 1rem;
-            font-weight: 700;
-            text-decoration: none;
-            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            backdrop-filter: blur(20px);
-            animation: fadeInUp 2s cubic-bezier(0.68, -0.55, 0.265, 1.55) 1.3s both;
-            box-shadow: 0 10px 30px rgba(255,215,0,0.3);
-        }
-        .trademark-btn:hover {
-            background: rgba(255,215,0,0.4);
-            transform: translateY(-8px) scale(1.1);
-            box-shadow: 0 25px 60px rgba(255,215,0,0.5);
-        }
-        
-        /* MODAL WITH ANIMATIONS */
-        @keyframes fadeInUp {
-            from { opacity: 0; transform: translateY(50px) scale(0.9); }
-            to { opacity: 1; transform: translateY(0) scale(1); }
-        }
-        .rules-modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.9);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            animation: modalFade 0.4s ease-out;
-        }
-        @keyframes modalFade {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
-        .rules-content {
-            background: rgba(255,255,255,0.98);
-            backdrop-filter: blur(30px);
-            color: #333;
-            max-width: 550px;
-            max-height: 85vh;
-            padding: 3rem;
-            border-radius: 30px;
-            box-shadow: 0 40px 100px rgba(0,0,0,0.8);
-            overflow-y: auto;
-            animation: modalSlide 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-            border: 1px solid rgba(255,255,255,0.3);
-        }
-        @keyframes modalSlide {
-            from { opacity: 0; transform: scale(0.7) translateY(30px); }
-            to { opacity: 1; transform: scale(1) translateY(0); }
-        }
-        
-        /* RESPONSIVE */
-        @media (max-width: 600px) {
-            .rules-content { margin: 20px; padding: 2rem; }
-            .theme-toggle, .logo { top: 20px; left: 20px; width: 50px; height: 50px; }
-            .games-grid { gap: 2rem; }
-            .theme-toggle { left: 85px; }
-        }
-    </style>
-</head>
-<body>
-    <!-- Floating Particles -->
-    <div class="particles">
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-        <div class="particle"></div>
-    </div>
-
-    <!-- Logo + Theme Toggle -->
-    <img src="./img/iceHallows.png" alt="Ravi's Games Logo" class="logo">
-    <button class="theme-toggle" id="themeToggle" title="Toggle Theme" aria-label="Toggle light/dark mode">
-        🌙
-    </button>
-
-    <h1>🎮 Ravi's Games</h1>
-    <p class="subtitle">Digital Board Games Collection</p>
-    
-    <div class="games-grid">
-        <a href="Tambola.html" class="game-btn">
-            <span class="game-icon">🎯</span>
-            Tambola (Bingo)
-        </a>
-        <a href="S&L.html" class="game-btn">
-            <span class="game-icon">🐍🎲</span>
-            Snakes & Ladders
-        </a>
-        <a href="TicTacToe.html" class="game-btn">
-            <span class="game-icon">❌⭕</span>
-            TicTacToe
-        </a>
-        <a href="AstaChamma.html" class="game-btn">
-            <span class="game-icon">♟️🎲</span>
-            Asta-Chamma
-        </a>
-    </div>
-    
-    <div class="footer-content">
-        <div class="credits">
-            Made with ❤️ by <a href="https://github.com/Rachakonda-Ravi" style="color: var(--accent-gold);">@Rachakonda-Ravi</a>
-        </div>
-        <a href="#" id="trademarkBtn" class="trademark-btn" title="Terms & Copyright">
-            ™ © 2026 Ravi's Games
-        </a>
-    </div>
-
-    <!-- Rules Modal -->
-    <div id="rulesModal" class="rules-modal">
-        <div class="rules-content">
-            <span class="close-btn" id="closeModal">&times;</span>
-            <h2>📜 Rules of Use</h2>
-            <ul class="rules-list">
-                <li><strong>🎮 Personal Use Only:</strong> Play for fun on this site.</li>
-                <li><strong>🚫 No Commercial Use:</strong> Cannot use games for business/profit.</li>
-                <li><strong>❌ No Redistribution:</strong> Do not copy, share, or host elsewhere.</li>
-                <li><strong>🔒 No Use Without Permission:</strong> Cannot modify or use source code without written permission from Ravi Rachakonda.</li>
-                <li><strong>📱 Attribution Required:</strong> Credit "@Rachakonda-Ravi" if sharing screenshots.</li>
-            </ul>
-            <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #666;">
-                © 2026 Ravi Rachakonda. All Rights Reserved. 
-                <a href="mailto:rachakonda.ravi@example.com" style="color: #007bff;">Contact for permissions</a>
-            </p>
-        </div>
-    </div>
-
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ravi’s Games</title>
+    <link id="favicon" rel="icon" href="img/fireHallows.png" />
+    <link rel="stylesheet" href="games.css" />
+  </head>
+  <body class="library">
+    <header>
+      <img src="img/iceHallows.png" alt="" width="40" height="40" /><button
+        id="themeToggle"
+        aria-label="Toggle light and dark cards"
+      ></button>
+    </header>
+    <main>
+      <div class="mast">
+        <small>THE TABLETOP COLLECTION</small>
+        <h1>Ravi’s <i>Games</i></h1>
+      </div>
+      <div class="shelf">
+        <a class="box" href="BusinessGame.html" style="--tone: #823626"
+          ><div class="cover">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 112"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path
+                d="M39 98h122M47 91h106M55 86V50h90v36m-100-43L100 14l55 29zM73 51v34m18-34v34m18-34v34m18-34v34"
+              />
+              <circle cx="100" cy="32" r="4" />
+            </svg>
+          </div>
+          <div class="caption">
+            <small>2–4 players</small>
+            <h2>Business Game</h2>
+            <p>Buy cities, build hotels and trade deeds.</p>
+            <span>Play <b>→</b></span>
+          </div></a
+        >
+        <a class="box" href="AstaChamma.html" style="--tone: #12574c"
+          ><div class="cover">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 112"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <g transform="translate(100 56) rotate(-10)">
+                <rect x="-44" y="-43" width="88" height="88" rx="8" />
+                <path d="M-14-42v85m28-85v85M-43-14h86m-86 29h86" />
+                <circle r="8" fill="currentColor" />
+                <circle cx="-29" cy="-29" r="7" />
+                <circle cx="29" cy="29" r="7" />
+              </g>
+            </svg>
+          </div>
+          <div class="caption">
+            <small>2–4 players</small>
+            <h2>AstaChamma</h2>
+            <p>Cast the gavva and reach the Core.</p>
+            <span>Play <b>→</b></span>
+          </div></a
+        >
+        <a class="box" href="S&amp;L.html" style="--tone: #34446e"
+          ><div class="cover">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 112"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path
+                d="M118 94l32-76m-53 72 32-76m-24 58 20 4m-13-21 20 4m-13-21 21 4M58 86q60 6 19-23T77 26"
+              />
+              <ellipse cx="80" cy="25" rx="10" ry="7" fill="currentColor" />
+              <circle cx="85" cy="24" r="1" stroke="#372020" />
+            </svg>
+          </div>
+          <div class="caption">
+            <small>2–4 players</small>
+            <h2>Snakes & Ladders</h2>
+            <p>Race up the board to square 100.</p>
+            <span>Play <b>→</b></span>
+          </div></a
+        >
+        <a class="box" href="Tambola.html" style="--tone: #713552"
+          ><div class="cover">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 112"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <g transform="rotate(-12 100 55)">
+                <circle cx="64" cy="55" r="25" />
+                <circle cx="135" cy="57" r="25" />
+                <circle cx="101" cy="59" r="34" fill="var(--tone)" />
+                <text
+                  x="101"
+                  y="70"
+                  fill="currentColor"
+                  stroke="none"
+                  font-size="34"
+                  text-anchor="middle"
+                >
+                  27
+                </text>
+              </g>
+            </svg>
+          </div>
+          <div class="caption">
+            <small>Number caller</small>
+            <h2>Tambola</h2>
+            <p>Draw and announce numbers from 1 to 90.</p>
+            <span>Play <b>→</b></span>
+          </div></a
+        >
+        <a class="box" href="TicTacToe.html" style="--tone: #805122"
+          ><div class="cover">
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 200 112"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="4"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+            >
+              <path
+                d="M84 14v84m32-84v84M56 41h88M56 70h88M61 20l16 15m-16 0 16-15m46 56 16 16m-16 0 16-16"
+              />
+              <circle cx="100" cy="55" r="9" />
+              <circle cx="132" cy="27" r="9" />
+            </svg>
+          </div>
+          <div class="caption">
+            <small>1–2 players</small>
+            <h2>Tic-Tac-Toe</h2>
+            <p>Line up three against a friend or local AI.</p>
+            <span>Play <b>→</b></span>
+          </div></a
+        >
+      </div>
+    </main>
+    <footer>
+      <a href="https://github.com/Rachakonda-Ravi">@Rachakonda-Ravi</a
+      ><button id="trademarkBtn">© 2026 Ravi’s Games</button>
+    </footer>
+    <dialog id="rulesModal">
+      <button id="closeModal" aria-label="Close">×</button>
+      <h2>📜 Rules of Use</h2>
+      <ul class="rules-list">
+        <li>
+          <strong>🎮 Personal Use Only:</strong> Play for fun on this site.
+        </li>
+        <li>
+          <strong>🚫 No Commercial Use:</strong> Cannot use games for
+          business/profit.
+        </li>
+        <li>
+          <strong>❌ No Redistribution:</strong> Do not copy, share, or host
+          elsewhere.
+        </li>
+        <li>
+          <strong>🔒 No Use Without Permission:</strong> Cannot modify or use
+          source code without written permission from Ravi Rachakonda.
+        </li>
+        <li>
+          <strong>📱 Attribution Required:</strong> Credit "@Rachakonda-Ravi" if
+          sharing screenshots.
+        </li>
+      </ul>
+      <p style="margin-top: 1.5rem; font-size: 0.9rem; color: #666">
+        © 2026 Ravi Rachakonda. All Rights Reserved.
+        <a href="mailto:rachakonda.ravi@example.com" style="color: #007bff"
+          >Contact for permissions</a
+        >
+      </p>
+    </dialog>
     <script>
-        // Theme Toggle with localStorage
-        const themeToggle = document.getElementById('themeToggle');
-        const html = document.documentElement;
-        
-        const savedTheme = localStorage.getItem('theme') || 'light';
-        html.setAttribute('data-theme', savedTheme);
-        // --- Favicon sync with YOUR toggle theme ---
-        const faviconEl = document.getElementById('favicon');
-        const FAVICON = {
+      // Theme Toggle with localStorage
+      const themeToggle = document.getElementById("themeToggle");
+      const html = document.documentElement;
+
+      const savedTheme = localStorage.getItem("theme") || "light";
+      html.setAttribute("data-theme", savedTheme);
+      // --- Favicon sync with YOUR toggle theme ---
+      const faviconEl = document.getElementById("favicon");
+      const FAVICON = {
         light: "./img/fireHallows.png",
-        dark: "./img/iceHallows.png"
-        };
+        dark: "./img/iceHallows.png",
+      };
 
-        function setFavicon(theme) {
+      function setFavicon(theme) {
         if (!faviconEl) return;
-        faviconEl.href = (theme === "dark") ? FAVICON.dark : FAVICON.light;
-        }
+        faviconEl.href = theme === "dark" ? FAVICON.dark : FAVICON.light;
+      }
 
-        // Apply on page load
-        setFavicon(savedTheme);
-        themeToggle.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
-        
-        themeToggle.onclick = () => {
-            const currentTheme = html.getAttribute('data-theme');
-            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
-            html.setAttribute('data-theme', newTheme);
-            localStorage.setItem('theme', newTheme);
-            themeToggle.textContent = newTheme === 'dark' ? '☀️' : '🌙';
-            setFavicon(newTheme); 
-        };
-        
-        // Modal logic
-        const trademarkBtn = document.getElementById('trademarkBtn');
-        const rulesModal = document.getElementById('rulesModal');
-        const closeModal = document.getElementById('closeModal');
-        
-        trademarkBtn.onclick = (e) => { e.preventDefault(); rulesModal.style.display = 'flex'; };
-        closeModal.onclick = () => rulesModal.style.display = 'none';
-        window.onclick = (e) => {
-            if(e.target === rulesModal) rulesModal.style.display = 'none';
-        };
+      // Apply on page load
+      setFavicon(savedTheme);
+      themeToggle.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+
+      themeToggle.onclick = () => {
+        const currentTheme = html.getAttribute("data-theme");
+        const newTheme = currentTheme === "light" ? "dark" : "light";
+        html.setAttribute("data-theme", newTheme);
+        localStorage.setItem("theme", newTheme);
+        themeToggle.textContent = newTheme === "dark" ? "☀️" : "🌙";
+        setFavicon(newTheme);
+      };
+
+      // Modal logic
+      const trademarkBtn = document.getElementById("trademarkBtn");
+      const rulesModal = document.getElementById("rulesModal");
+      const closeModal = document.getElementById("closeModal");
+
+      trademarkBtn.onclick = () => rulesModal.showModal();
+      closeModal.onclick = () => rulesModal.close();
     </script>
-</body>
+  </body>
 </html>

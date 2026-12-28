@@ -894,15 +894,16 @@
             background: linear-gradient(135deg, rgba(255,255,255,0.9), rgba(248,250,252,0.9));
         }
     </style>
+<link rel="stylesheet" href="games.css">
 </head>
-<body data-theme="light" data-animations="on" data-anim-style="bounce" data-manual-select="on">
+<body class="collection tambola" data-theme="heritage" data-animations="on" data-anim-style="bounce" data-manual-select="on">
     <header>
-        <div class="header-left">
-            <button class="header-btn" onclick="openSettingsPopup()">⚙️ SETTINGS</button>
+        <div class="header-left"><a class="homeLink" href="index.html">← Games</a>
+            <button class="header-btn" onclick="openSettingsPopup()">⚙ Settings</button>
         </div>
-        <div class="header-title">🎲 TAMBOLA✨</div>
+        <div class="header-title">Tambola</div>
         <div class="header-right">
-            <button class="header-btn" onclick="openRulesPopup()">📖 RULES</button>
+            <button class="header-btn" onclick="openRulesPopup()">Rules</button>
         </div>
     </header>
 
@@ -1114,7 +1115,7 @@
 
             <div class="card">
                 <label style="font-size: 1.1rem; font-weight: 700; margin-bottom: 1rem; display:block;">🎨 THEME</label>
-                <div class="theme-options">
+                <div class="theme-options"><div class="theme-option" onclick="selectTheme('heritage')">Heritage</div>
                     <div class="theme-option" onclick="selectTheme('light')">Light ✨</div>
                     <div class="theme-option" onclick="selectTheme('dark')">Dark 🌙</div>
                     <div class="theme-option" onclick="selectTheme('neon')">Neon 💜</div>
@@ -1695,7 +1696,7 @@
 
         function loadPreferences() {
             const prefs = JSON.parse(localStorage.getItem('tambolaPrefs') || '{}');
-            const savedTheme = prefs.theme || 'light';
+            const savedTheme = prefs.theme || 'heritage';
             repeatCount = prefs.repeat || 3;
             animationsEnabled = prefs.animationsEnabled !== undefined ? prefs.animationsEnabled : true;
             animationStyle = prefs.animationStyle || 'bounce';
