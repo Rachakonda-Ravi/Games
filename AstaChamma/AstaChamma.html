@@ -2984,28 +2984,19 @@ function showResult() {
     const state =
         State.getGameState();
 
-    winnerMessage.textContent = `${PLAYER_COLORS[state.placementOrder?.[0] || state.currentPlayer].name} won. Final standings:`;
+    chunkArea.replaceChildren();
+    chunkArea.classList.remove("visible");
+    splitButton.classList.remove("visible");
+    rollButton.disabled = true;
+    UI.selectedRollIndex = null;
+    UI.selectedChunk = null;
 
-    rankingElement.innerHTML = "";
-
-    const ranked =
-        [...getParticipatingPlayers()]
-            .sort(
-                (a, b) => {
-
-                    const pa =
-                        state.players[a];
-
-                    const pb =
-                        state.players[b];
-
-                    return (
-                        pb.corePieces -
-                        pa.corePieces
-                    );
-
-                }
-            );
+    // Several finishers can have four pieces in the Core.
+    const ranked = state.placementOrder;
+    const winner = PLAYER_COLORS[ranked[0]].name;
+    setStatus(winner + " won.", "success");
+    winnerMessage.textContent = winner + " won. Final standings:";
+    rankingElement.replaceChildren();
 
     ranked.forEach(
         (color, index) => {

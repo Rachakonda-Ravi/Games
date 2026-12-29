@@ -112,12 +112,24 @@ function inspect(id) {
     }`,
   );
 }
+function recoveryLabel(p, d) {
+  if (s.phase !== "debt" || actor(s) !== p || p.ai) return "";
+  const options = [];
+  if (d.paid.length) options.push("Sell level +" + money(resale(s, d)));
+  if (!d.mortgageBalance && capacity(s, p))
+    options.push("Mortgage +" + money(d.mortgageValue));
+  if (live(s).some((x) => eligible(s, x, d) && x.cash >= 100)) {
+    if (!s.failed.includes(d.id)) options.push("Auction");
+    options.push("Trade");
+  }
+  return options.length ? " · " + options.join(" · ") : "";
+}
 function portfolio(p) {
   modal(
     p.name + " · " + count(p) + "/3 mortgages",
     owned(s, p)
       .map((d) =>
-        btn("inspect", d.name + " · " + level(d) + loan(d), true, d.id),
+        btn("inspect", d.name + " · " + level(d) + loan(d) + recoveryLabel(p, d), true, d.id),
       )
       .join("") || "<p>No deeds yet.</p>",
   );
@@ -155,7 +167,7 @@ function controls(p) {
   } else if (s.phase === "debt") {
     text = b.reason + " · Need " + money(b.amount - p.cash) + " more";
     buttons =
-      btn("assets", "Raise cash") +
+      (owned(s, p).length ? btn("assets", "Raise cash") : "") +
       (!recoverable(s, p) ? btn("bankrupt", "Declare bankruptcy") : "");
   } else {
     const d = deed(s, (a || o).id);
@@ -198,7 +210,7 @@ function render() {
   $("players").innerHTML = s.players
     .map((x) => {
       const deeds = owned(s, x);
-      return `<button data-do="assets" data-id="${x.id}" class="player ${colours[x.id]} ${p === x ? "active" : ""}"><strong>${name(x)} · ${x.out ? "Out" : money(x.cash)}</strong><span>${deeds.length} deeds · Worth ${money(worth(s, x))}</span><span>Mortgages ${count(x)}/3 · ${money(sum(deeds.map((d) => d.mortgageBalance)))}</span></button>`;
+      return `<button data-do="assets" data-id="${x.id}" class="player ${colours[x.id]} ${p === x ? "active" : ""}"><strong>${name(x)} · ${x.out ? "Out" : money(x.cash)}</strong><span>${deeds.length} ${deeds.length === 1 ? "deed" : "deeds"} · Worth ${money(worth(s, x))}</span><span>Mortgages ${count(x)}/3 · ${money(sum(deeds.map((d) => d.mortgageBalance)))}</span></button>`;
     })
     .join("");
   $("board").innerHTML =
